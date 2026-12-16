@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Check-in">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Daily Check-in · Wellbeing Tracker</title>
+<style data-wbt>
+:root{
+  --bg:#f7f4ef; --surface:#ffffff; --surface2:#f1ece4; --text:#1f1d1a; --muted:#5d574f; --border:#e1d9cd;
+  --shadow:0 1px 2px rgba(40,30,20,.06),0 6px 18px rgba(40,30,20,.06);
+  --primary:#1f5f86; --on-primary:#ffffff; --focus:#1f5f86;
+  --blue:#2459a6; --blue-t:#e9f0fa; --amber:#8f540a; --amber-t:#fbf1df; --green:#2b6f41; --green-t:#e6f2e9;
+  --purple:#7146ab; --purple-t:#f2ebfa; --teal:#0e6b65; --teal-t:#def1ef; --grey:#5d574f; --grey-t:#eeeae4;
+  --on-dom:#ffffff;
+  --good:#1d7340; --bad:#b3261e; --warn:#875700; --flat:#5d574f;
+  --sev1:#fde4c8; --sev1-t:#5a2f00; --sev2:#f3a96b; --sev2-t:#3a1a00; --sev3:#b93a0b; --sev3-t:#ffffff;
+  --c1:#0067a3; --c2:#c04f00; --c3:#00745a; --c4:#a24c82; --c5:#7d6300; --c6:#555555;
+  --radius:18px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141518; --surface:#1f2125; --surface2:#2a2d32; --text:#ece8e2; --muted:#aba49b; --border:#383b41;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+    --primary:#7ab8e0; --on-primary:#0b1a24; --focus:#9fd0f0;
+    --blue:#8bb7f3; --blue-t:#1c2637; --amber:#f2b866; --amber-t:#2f2618; --green:#88cf9a; --green-t:#1a2a1f;
+    --purple:#c7a8f2; --purple-t:#282036; --teal:#6fd0c6; --teal-t:#15292a; --grey:#b6afa5; --grey-t:#27292d;
+    --on-dom:#111111;
+    --good:#80d39c; --bad:#ff8f86; --warn:#f2c46b; --flat:#aba49b;
+    --sev1:#4b3524; --sev1-t:#ffe2c6; --sev2:#9c4d18; --sev2-t:#ffffff; --sev3:#f2814a; --sev3-t:#111111;
+    --c1:#56b4e9; --c2:#ff9a5c; --c3:#45d3a3; --c4:#eaa3d0; --c5:#f0d050; --c6:#bbbbbb;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+h1,h2,h3{line-height:1.2;margin:0}
+h2{font-size:1.3rem}
+h3{font-size:1.05rem}
+p{margin:.4em 0}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrapit{flex-wrap:wrap}
+.spacer{flex:1}
+.stack>*+*{margin-top:12px}
+
+/* banners */
+.banner{padding:10px 16px;font-size:.92rem;display:flex;gap:10px;align-items:center;justify-content:center;text-align:center}
+.banner.demo{position:sticky;top:0;z-index:40;background:#5b3c8c;color:#fff;font-weight:600}
+.banner.warn{background:var(--amber-t);color:var(--text);border-bottom:1px solid var(--border)}
+.banner button{background:transparent;border:1px solid currentColor;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+
+/* header */
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+.banner.demo + .topbar{top:40px}
+.topbar .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+.topbar h1{font-size:1.1rem;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+@media (max-width:420px){.topbar h1{font-size:1rem}.pill{font-size:.72rem;padding:4px 10px}.topbar .wrap{gap:8px}}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;min-height:36px;font-size:.8rem;font-weight:600;border:1px solid var(--border);background:var(--surface);cursor:pointer;max-width:58vw;text-align:left}
+.pill .dotc{width:9px;height:9px;border-radius:50%;flex:none}
+.pill.ok .dotc{background:var(--good)}
+.pill.pending .dotc{background:var(--warn)}
+.pill.pending{border-color:var(--warn)}
+.pill.demo .dotc{background:var(--purple)}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;flex:none}
+
+/* main + tabs */
+main{padding-top:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+main.flow{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px}
+.tab{appearance:none;border:0;background:transparent;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.75rem;color:var(--muted);cursor:pointer;border-radius:12px}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current="page"]{color:var(--primary);font-weight:700}
+
+/* cards & buttons */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.card.tint{background:var(--dt);border-color:color-mix(in srgb,var(--d) 25%,var(--border))}
+.card h2,.card h3{margin-bottom:6px}
+.d-blue{--d:var(--blue);--dt:var(--blue-t)}
+.d-amber{--d:var(--amber);--dt:var(--amber-t)}
+.d-green{--d:var(--green);--dt:var(--green-t)}
+.d-purple{--d:var(--purple);--dt:var(--purple-t)}
+.d-teal{--d:var(--teal);--dt:var(--teal-t)}
+.d-grey{--d:var(--grey);--dt:var(--grey-t)}
+.kicker{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--d,var(--muted))}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;border:1px solid var(--border);background:var(--surface);font-weight:600;cursor:pointer;text-decoration:none;color:var(--text)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.soft{background:var(--surface2)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.big{width:100%;min-height:64px;font-size:1.1rem;border-radius:18px}
+.btn.block{width:100%}
+.btn .sub{font-weight:400;opacity:.85}
+.linkbtn{appearance:none;background:none;border:0;padding:8px 4px;min-height:44px;color:var(--primary);font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* today */
+.hero h2{font-size:1.4rem}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:8px}
+.dayc{appearance:none;border:0;background:transparent;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border-radius:12px;font-size:.72rem;color:var(--muted);padding:2px 0}
+.dayc .dd{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center}
+.dayc.done .dd{background:var(--teal);border-color:var(--teal)}
+.dayc.done .dd::after{content:"";width:8px;height:5px;border-left:2px solid var(--on-dom);border-bottom:2px solid var(--on-dom);transform:rotate(-45deg) translate(1px,-1px)}
+.dayc.partial .dd{border-color:var(--teal);background:linear-gradient(90deg,var(--teal) 50%,transparent 50%)}
+.dayc.target .dd{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 35%,transparent)}
+.dayc.target{color:var(--text);font-weight:700}
+.legend{display:flex;gap:14px;font-size:.78rem;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:2px solid var(--teal)}
+.legend i.f{background:var(--teal)}
+.legend i.h{background:linear-gradient(90deg,var(--teal) 50%,transparent 50%)}
+.legend i.e{border-color:var(--border)}
+.statline{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:120px;background:var(--surface2);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:1.35rem}
+
+/* check-in flow */
+.progress{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:4px 0 12px}
+.progress span{display:block;height:100%;background:var(--d,var(--primary));border-radius:99px;transition:width .25s ease}
+.flowhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.flowcard{border-top:6px solid var(--d)}
+.flowcard .lead{font-size:1.2rem;font-weight:700;margin:2px 0 14px}
+.anim-fwd{animation:inR .22s ease-out}
+.anim-back{animation:inL .22s ease-out}
+@keyframes inR{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.q{margin:0 0 18px}
+.q:last-child{margin-bottom:4px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.qlabel{font-weight:650}
+.qword{font-size:.9rem;color:var(--d);font-weight:700;text-align:right}
+.rate-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rbtn{appearance:none;min-height:52px;border-radius:14px;border:2px solid color-mix(in srgb,var(--d) 30%,var(--border));background:var(--surface);font-size:1.15rem;font-weight:700;cursor:pointer;color:var(--text);transition:background .12s,transform .08s}
+.rbtn:active{transform:scale(.96)}
+.rbtn[aria-checked="true"]{background:var(--d);border-color:var(--d);color:var(--on-dom)}
+.anchors{display:flex;justify-content:space-between;gap:12px;font-size:.8rem;color:var(--muted);margin-top:5px}
+.anchors span:last-child{text-align:right}
+.compact .q{margin-bottom:10px}
+.compact .qhead{margin-bottom:4px}
+.erow{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.erow .qlabel{font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;min-height:48px;padding:8px 14px;border-radius:999px;border:2px solid color-mix(in srgb,var(--d,var(--primary)) 30%,var(--border));background:var(--surface);cursor:pointer;font-weight:600;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:var(--d,var(--primary));border-color:var(--d,var(--primary));color:var(--on-dom)}
+.chip.sev1{background:var(--sev1);color:var(--sev1-t);border-color:var(--sev2)}
+.chip.sev2{background:var(--sev2);color:var(--sev2-t);border-color:var(--sev2)}
+.chip.sev3{background:var(--sev3);color:var(--sev3-t);border-color:var(--sev3)}
+.chip .lvl{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:99px;padding:1px 7px;background:rgba(0,0,0,.12)}
+.chip.wide{width:100%;justify-content:center}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-weight:600;margin-bottom:6px}
+.inp{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--text)}
+textarea.inp{min-height:88px;resize:vertical}
+.inp:focus{border-color:var(--focus)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hint{font-size:.85rem;color:var(--warn);margin-top:4px;min-height:1em}
+.flownav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.flownav .wrap{display:flex;gap:10px;align-items:center}
+.flownav .btn.next{flex:1}
+.flownav .btn.next.soft{background:var(--surface2);color:var(--text);border-color:var(--border)}
+.optional-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--grey-t);color:var(--grey);margin-left:6px;vertical-align:middle}
+
+/* done */
+.done-wrap{text-align:center;padding:10px 0}
+.donecheck{width:84px;height:84px;margin:6px auto 10px;position:relative}
+.donecheck svg{width:84px;height:84px}
+.donecheck circle{fill:none;stroke:var(--teal);stroke-width:5;stroke-dasharray:240;stroke-dashoffset:240;animation:draw .6s ease-out forwards}
+.donecheck path{fill:none;stroke:var(--teal);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .35s .45s ease-out forwards}
+.burst span{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;opacity:0;animation:burst .7s .5s ease-out forwards}
+.burst span:nth-child(1){background:var(--blue);--tx:-56px;--ty:-30px}
+.burst span:nth-child(2){background:var(--amber);--tx:56px;--ty:-34px}
+.burst span:nth-child(3){background:var(--green);--tx:-50px;--ty:40px}
+.burst span:nth-child(4){background:var(--purple);--tx:52px;--ty:38px}
+.burst span:nth-child(5){background:var(--teal);--tx:0px;--ty:-62px}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1)}}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.mini .stat{min-width:0;text-align:left}
+.mini .stat b{font-size:1.2rem}
+
+/* weekly + trends */
+.wk-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--surface2);color:var(--muted)}
+.badge.okb{background:var(--teal-t);color:var(--teal)}
+.badge.base{background:var(--blue-t);color:var(--blue)}
+.kv{width:100%;border-collapse:collapse;font-size:.92rem}
+.kv th,.kv td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--border);vertical-align:top}
+.kv th{font-weight:600}
+.kv td.n{text-align:right;white-space:nowrap}
+.kv thead th{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.delta{font-weight:700;white-space:nowrap}
+.delta.good{color:var(--good)} .delta.bad{color:var(--bad)} .delta.flat,.delta.neu{color:var(--flat)}
+.qi{border-left:4px solid var(--qc,var(--border));padding:6px 0 6px 12px;margin:10px 0}
+.qi .qt{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.qi .qv{font-weight:700;font-size:1.02rem}
+.qi .qd{font-size:.88rem;color:var(--muted)}
+.qi.good{--qc:var(--good)} .qi.bad{--qc:var(--bad)} .qi.warn{--qc:var(--warn)} .qi.flat{--qc:var(--flat)} .qi.base{--qc:var(--blue)}
+.tonemark{font-weight:700;margin-right:4px}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.minis div{background:var(--surface2);border-radius:12px;padding:8px 10px;font-size:.85rem}
+.minis b{display:block;font-size:1.1rem}
+.seg{display:inline-flex;background:var(--surface2);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;min-height:44px;padding:6px 14px;border-radius:10px;font-weight:600;cursor:pointer;color:var(--text)}
+.seg button[aria-pressed="true"],.seg button[aria-checked="true"]{background:var(--surface);box-shadow:var(--shadow);color:var(--primary)}
+.chart{margin:6px 0 0}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .ax{font-size:11px;fill:var(--muted)}
+.chart .grid{stroke:var(--border);stroke-width:1}
+.chart .base{stroke:var(--muted);stroke-width:1}
+.chart .mk{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4}
+.chart .mk-t{font-size:10.5px;fill:var(--muted)}
+.chart .ref{stroke:var(--bad);stroke-width:1;stroke-dasharray:2 4;opacity:.7}
+.chart .ref-t{font-size:10px;fill:var(--bad)}
+.k1{--k:var(--c1)} .k2{--k:var(--c2)} .k3{--k:var(--c3)} .k4{--k:var(--c4)} .k5{--k:var(--c5)} .k6{--k:var(--c6)}
+.chart .ln{fill:none;stroke:var(--k);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.chart .ln.thin{stroke-width:1.8}
+.chart .dot{fill:var(--k);opacity:.33}
+.chart .pt{fill:var(--k)}
+.chart .lbl{font-size:12px;font-weight:700;fill:var(--k)}
+.chart .sev{fill:var(--c2)}
+.chart .rowl{font-size:11px;fill:var(--text)}
+.empty{text-align:center;padding:26px 12px;color:var(--muted)}
+.empty svg{width:64px;height:64px;stroke:var(--muted);fill:none;stroke-width:1.5;opacity:.7}
+
+/* settings */
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.list li:last-child{border-bottom:0}
+.switch{appearance:none;width:56px;height:32px;border-radius:99px;border:0;background:var(--border);position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch[aria-checked="true"]{background:var(--primary)}
+.switch[aria-checked="true"]::after{left:28px}
+.switchrow{display:flex;align-items:center;gap:12px;min-height:48px;margin-bottom:10px}
+.switchrow label,.switchrow .lbltxt{flex:1;font-weight:600}
+.support{background:var(--amber-t);border:1px solid color-mix(in srgb,var(--amber) 40%,var(--border));border-radius:14px;padding:12px 14px;margin-top:10px;font-size:.95rem}
+
+/* overlay */
+.sheet-host{position:relative;z-index:60}
+.scrim{position:fixed;inset:0;background:rgba(10,10,12,.5);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+@media (min-width:700px){.scrim{align-items:center}}
+.sheet{background:var(--surface);color:var(--text);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
+@media (min-width:700px){.sheet{border-radius:22px}}
+.sheet h2{margin-bottom:10px}
+.sheet .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.sheet h3{margin-top:16px}
+.toast-host{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:70;padding:0 16px}
+.toast{background:#222;color:#fff;border-radius:14px;padding:12px 16px;max-width:560px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:.95rem;pointer-events:auto}
+@media (prefers-color-scheme: dark){.toast{background:#f1ede6;color:#111}}
+
+/* report (always light, paper-like) */
+.rpt{--text:#111111;--muted:#444444;--border:#c9c9c9;--surface2:#f2f2f2;--good:#1d6b3a;--bad:#a1221a;--warn:#7a4e00;--flat:#555555;--blue:#2459a6;--blue-t:#e9f0fa;--amber-t:#fbf1df;--amber:#8f540a;
+  --c1:#0067a3;--c2:#c04f00;--c3:#00745a;--c4:#a24c82;--c5:#7d6300;--c6:#555555;
+  background:#fff;color:#111;border-radius:12px;padding:22px;border:1px solid #ddd;font-size:14px;line-height:1.4}
+.rpt h1{font-size:22px;margin:0 0 4px}
+.rpt h2{font-size:16px;margin:20px 0 8px;padding-bottom:4px;border-bottom:2px solid #222}
+.rpt h3{font-size:14px;margin:12px 0 6px}
+.rpt .meta{color:#444;font-size:13px}
+.rpt table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 8px}
+.rpt th,.rpt td{border-bottom:1px solid #d5d5d5;padding:4px 5px;text-align:left;vertical-align:top}
+.rpt th{background:#f2f2f2;font-weight:700}
+.rpt td.n,.rpt th.n{text-align:right;white-space:nowrap}
+.rpt .ar{font-size:10px;margin-left:2px}
+.rpt .ar.good{color:var(--good)} .rpt .ar.bad{color:var(--bad)} .rpt .ar.neu{color:#555}
+.rpt .flag{color:var(--bad);font-weight:700}
+.rpt .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.rpt .rchart{border:1px solid #e2e2e2;border-radius:8px;padding:8px}
+.rpt .rchart h3{margin:0 0 2px;font-size:13px}
+.rpt .qi .qd{color:#444}
+.rpt .note{font-size:12.5px;color:#444}
+.rpt .foot{margin-top:18px;padding-top:8px;border-top:1px solid #bbb;font-size:12px;color:#444}
+.rpt .chart .ax{font-size:12px}
+.rpt .daylog td,.rpt .daylog th{font-size:11.5px;padding:3px 3px}
+.rpt .daylog tr.sub td{border-bottom:1px solid #d5d5d5;color:#333;font-size:11.5px}
+.rpt .daylog tr.hasSub td{border-bottom:0}
+.rpt .tscroll{overflow-x:auto}
+.rpt table.qtab{table-layout:fixed}
+.rpt table.qtab th:first-child{width:9.5em}
+.rpt table.qtab td.n,.rpt table.qtab th.n{white-space:normal;text-align:center;overflow-wrap:break-word}
+@media (max-width:560px){.rpt{padding:14px}.rpt .grid2{grid-template-columns:1fr}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .donecheck circle,.donecheck path{stroke-dashoffset:0}
+}
+
+@media print{
+  :root{--bg:#fff;--surface:#fff;--text:#111;--muted:#444;--border:#ccc}
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#111!important}
+  body{font-size:10.5pt}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .topbar,.tabbar,.flownav,.banner,.no-print,#overlay-root{display:none!important}
+  main{padding:0!important;max-width:none!important}
+  .wrap{max-width:none;padding:0}
+  .print-area{display:block!important}
+  .rpt{border:0;padding:0;border-radius:0;font-size:10.5pt}
+  .rpt h1{font-size:17pt}
+  .rpt h2{font-size:12.5pt;break-after:avoid}
+  .rpt h3{font-size:11pt;break-after:avoid}
+  .rpt table{font-size:10pt}
+  .rpt .meta,.rpt .note,.rpt .foot{font-size:10pt}
+  .rpt .daylog td,.rpt .daylog th{font-size:9pt}
+  .rpt .grid2{grid-template-columns:1fr 1fr}
+  .rpt .tscroll{overflow:visible}
+  .rpt .rchart,.rpt .qi,.rpt tr,.rpt .card,.chart{break-inside:avoid}
+  .rpt thead{display:table-header-group}
+}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">This tracker needs JavaScript to run. Please open it in a normal web browser (Chrome, Edge, Safari or Firefox).</p></noscript>
+<div id="app"></div>
+<div id="overlay-root"></div>
+<script id="tracker-data" type="application/json">{"version":1,"settings":{"updatedAt":"1970-01-01T00:00:00.000Z","name":"","startDate":null,"weightUnit":"kg","includeIntimacy":true},"medEvents":{},"days":{},"weeks":{}}</script>
+<script id="wbt-main">
+'use strict';
+/* Wellbeing Tracker - single-file app.
+   Structure: (A) PURE LOGIC (no DOM) between the markers below,
+              (B) STORAGE layer, (C) UI rendering + events.
+   Source note: this script must never contain a literal closing-script tag or an HTML comment opener,
+   so that saving the page (outerHTML) reproduces it unchanged. */
+
+/* ======================= PURE LOGIC START ======================= */
+const Logic = (function () {
+  const EPOCH = '1970-01-01T00:00:00.000Z';
+  const THRESHOLD = 0.3;
+  const ADHD = ['focus', 'action', 'organize', 'finish'];
+  const MOOD = ['mood', 'joy', 'interest', 'connection'];
+  const ENERGY = ['energyAM', 'energyPM', 'energyEve'];
+  const SCALE_FIELDS = ADHD.concat(MOOD, ENERGY, ['sleepQuality', 'appetite', 'libido', 'erection']);
+  const NUM_FIELDS = SCALE_FIELDS.concat(['sleepHours', 'benefitHours', 'crash', 'bpSys', 'bpDia', 'hr']);
+  const BENEFIT = [
+    { code: 'none', label: 'No clear benefit', hours: 0 },
+    { code: 'lt4', label: '<4 h', hours: 3 },
+    { code: '4-6', label: '4–6 h', hours: 5 },
+    { code: '6-8', label: '6–8 h', hours: 7 },
+    { code: '8-10', label: '8–10 h', hours: 9 },
+    { code: '10-12', label: '10–12 h', hours: 11 },
+    { code: '12+', label: '12 h+', hours: 13 }
+  ];
+  const SIDE_EFFECTS = ['Nausea', 'Dry mouth', 'Headache', 'Trouble falling asleep', 'Anxiety / jittery', 'Irritability',
+    'Racing heart / palpitations', 'Low appetite', 'Dizziness', 'Sweating', 'Constipation', 'Itching', 'Stomach upset',
+    'Emotional flatness', 'Other'];
+  const TAGS = ['Sick', 'Poor sleep', 'High stress', 'Alcohol', 'Lots of caffeine', 'Exercise', 'Travel', 'Big event'];
+  const SEVERITY = ['', 'Mild', 'Moderate', 'Severe'];
+  const LIMITS = { bpSys: [70, 250], bpDia: [40, 150], hr: [30, 220] };
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  /* ---------- dates (local calendar, YYYY-MM-DD) ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parts(s) { return String(s).split('-').map(Number); }
+  function isYMD(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const p = parts(s); const d = new Date(p[0], p[1] - 1, p[2], 12);
+    return d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 && d.getDate() === p[2];
+  }
+  /* Local noon avoids DST-midnight edge cases */
+  function toDate(s) { const p = parts(s); return new Date(p[0], p[1] - 1, p[2], 12); }
+  function addDays(s, n) { const p = parts(s); return ymd(new Date(p[0], p[1] - 1, p[2] + n, 12)); }
+  /* Day index independent of time zone / DST */
+  function dayNum(s) { const p = parts(s); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
+  function fromDayNum(n) { const d = new Date(n * 86400000); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+  function daysBetween(a, b) { return dayNum(b) - dayNum(a); }
+  function weekOf(date, start) { return Math.floor(daysBetween(start, date) / 7) + 1; }
+  function weekRange(w, start) { const from = addDays(start, (w - 1) * 7); return { from: from, to: addDays(from, 6) }; }
+  function datesBetween(from, to) { const out = []; for (let d = from; d <= to; d = addDays(d, 1)) out.push(d); return out; }
+  function targetDate(now) { const t = ymd(now); return now.getHours() < 4 ? addDays(t, -1) : t; }
+  function minDate(a, b) { return a <= b ? a : b; }
+  function maxDate(a, b) { return a >= b ? a : b; }
+  function fmtDay(s) { const p = parts(s); return p[2] + ' ' + MONTHS[p[1] - 1]; }
+  function fmtDate(s) { if (!s) return '–'; const p = parts(s); return p[2] + ' ' + MONTHS[p[1] - 1] + ' ' + p[0]; }
+  function fmtWeekday(s) { return WEEKDAYS[toDate(s).getDay()]; }
+  function fmtLong(s) { return fmtWeekday(s) + ' ' + fmtDay(s); }
+  function fmtRange(from, to) {
+    const a = parts(from), b = parts(to);
+    if (a[0] === b[0] && a[1] === b[1]) return a[2] + '–' + b[2] + ' ' + MONTHS[b[1] - 1];
+    if (a[0] === b[0]) return fmtDay(from) + ' – ' + fmtDay(to);
+    return fmtDate(from) + ' – ' + fmtDate(to);
+  }
+
+  /* ---------- numbers ---------- */
+  function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
+  function mean(arr) { let s = 0, c = 0; for (const v of arr) { const x = num(v); if (x !== null) { s += x; c++; } } return c ? s / c : null; }
+  function round1(x) { return x === null || x === undefined ? null : Math.round(x * 10) / 10; }
+  function f1(x) { return x === null || x === undefined || !isFinite(x) ? '–' : (Math.round(x * 10) / 10).toFixed(1); }
+  function sgn(d) { if (d === null || d === undefined) return '–'; const r = Math.round(d * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r).toFixed(1); }
+  function dir(d) { if (d === null || d === undefined) return null; return d >= THRESHOLD - 1e-9 ? 1 : d <= -THRESHOLD + 1e-9 ? -1 : 0; }
+  function minMax(arr) { const v = arr.map(num).filter(x => x !== null); return v.length ? { min: Math.min.apply(null, v), max: Math.max.apply(null, v), mean: mean(v), n: v.length } : null; }
+
+  /* ---------- data model ---------- */
+  function emptyData() {
+    return { version: 1, settings: { updatedAt: EPOCH, name: '', startDate: null, weightUnit: 'kg', includeIntimacy: true },
+      medEvents: {}, days: {}, weeks: {} };
+  }
+  function clone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
+  function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  function normalizeData(raw) {
+    const out = emptyData();
+    if (!isObj(raw)) return out;
+    if (isObj(raw.settings)) {
+      const s = raw.settings;
+      out.settings = {
+        updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : EPOCH,
+        name: typeof s.name === 'string' ? s.name : '',
+        startDate: isYMD(s.startDate) ? s.startDate : null,
+        weightUnit: s.weightUnit === 'lb' ? 'lb' : 'kg',
+        includeIntimacy: s.includeIntimacy !== false
+      };
+    }
+    if (isObj(raw.medEvents)) for (const k of Object.keys(raw.medEvents)) {
+      const e = raw.medEvents[k]; if (!isObj(e)) continue;
+      const r = clone(e); r.id = k; if (typeof r.updatedAt !== 'string') r.updatedAt = EPOCH;
+      if (!r.deleted && (!isYMD(r.date) || typeof r.name !== 'string')) continue;
+      out.medEvents[k] = r;
+    }
+    if (isObj(raw.days)) for (const k of Object.keys(raw.days)) {
+      const d = raw.days[k]; if (!isObj(d) || !isYMD(k)) continue;
+      const r = clone(d); r.date = k; if (typeof r.updatedAt !== 'string') r.updatedAt = EPOCH;
+      r.completed = !!r.completed; out.days[k] = r;
+    }
+    if (isObj(raw.weeks)) for (const k of Object.keys(raw.weeks)) {
+      const w = raw.weeks[k]; const n = parseInt(k, 10); if (!isObj(w) || !(n >= 1)) continue;
+      const r = clone(w); r.week = n; if (typeof r.updatedAt !== 'string') r.updatedAt = EPOCH;
+      r.completed = !!r.completed; out.weeks[String(n)] = r;
+    }
+    return out;
+  }
+  /* newer updatedAt wins; on a tie the first argument wins */
+  function newer(a, b) {
+    if (!a) return b; if (!b) return a;
+    return String(b.updatedAt || '') > String(a.updatedAt || '') ? b : a;
+  }
+  function mergeMap(a, b) {
+    const out = {}; const keys = new Set(Object.keys(a || {}).concat(Object.keys(b || {})));
+    keys.forEach(k => { out[k] = clone(newer(a[k], b[k])); });
+    return out;
+  }
+  function mergeData(a, b) {
+    a = normalizeData(a); b = normalizeData(b);
+    return { version: 1, settings: clone(newer(a.settings, b.settings)), medEvents: mergeMap(a.medEvents, b.medEvents),
+      days: mergeMap(a.days, b.days), weeks: mergeMap(a.weeks, b.weeks) };
+  }
+  /* Erase = tombstone everything so the erase also wins over older copies when merged */
+  function tombstoneAll(data, ts) {
+    const out = emptyData();
+    out.settings = { updatedAt: ts, name: '', startDate: null, weightUnit: 'kg', includeIntimacy: true };
+    Object.keys(data.medEvents).forEach(k => { out.medEvents[k] = { id: k, deleted: true, updatedAt: ts }; });
+    Object.keys(data.days).forEach(k => { out.days[k] = { date: k, deleted: true, completed: false, updatedAt: ts }; });
+    Object.keys(data.weeks).forEach(k => { out.weeks[k] = { week: Number(k), deleted: true, completed: false, updatedAt: ts }; });
+    return out;
+  }
+  function stableStringify(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+    if (Array.isArray(v)) return '[' + v.map(stableStringify).join(',') + ']';
+    return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',') + '}';
+  }
+  /* built from char codes so the source itself contains no raw line/paragraph separators */
+  const RE_LS = new RegExp(String.fromCharCode(0x2028), 'g');
+  const RE_PS = new RegExp(String.fromCharCode(0x2029), 'g');
+  /* JSON that is safe inside a script element: no '<' (so no closing tag / comment opener), no U+2028/2029 */
+  function scriptSafeJSON(obj) {
+    return JSON.stringify(obj).replace(/</g, '\\u003c').replace(RE_LS, '\\u2028').replace(RE_PS, '\\u2029');
+  }
+  function extractEmbeddedJSON(htmlText) {
+    const open = '<scr' + 'ipt', close = '</scr' + 'ipt>';
+    const re = new RegExp(open + '[^>]*\\bid=["\']?tracker-data["\']?[^>]*>([\\s\\S]*?)' + close, 'i');
+    const m = re.exec(String(htmlText));
+    return m ? m[1] : null;
+  }
+  /* Accepts a .json backup or a tracker .html; returns normalized data or throws */
+  function parseImport(text) {
+    let t = String(text);
+    if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
+    t = t.trim();
+    let obj = null;
+    if (t.charAt(0) === '{') obj = JSON.parse(t);
+    else { const j = extractEmbeddedJSON(t); if (j === null) throw new Error('No tracker data found in this file.'); obj = JSON.parse(j); }
+    if (!isObj(obj) || !(obj.version >= 1)) throw new Error('This file does not look like tracker data.');
+    return normalizeData(obj);
+  }
+
+  /* ---------- medications ---------- */
+  function medKey(name) { return String(name || '').trim().toLowerCase(); }
+  function isStimulant(name) { return /amfetamin|amphetamin|methylphen/i.test(String(name || '')); }
+  function liveEvents(data) {
+    return Object.values(data.medEvents).filter(e => !e.deleted && isYMD(e.date) && e.name)
+      .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.updatedAt) < String(b.updatedAt) ? -1 : 1);
+  }
+  /* For each med name: latest event on/before date; included unless it is a stop */
+  function activeMeds(data, date) {
+    const latest = {};
+    liveEvents(data).forEach(e => { if (e.date <= date) latest[medKey(e.name)] = e; });
+    return Object.keys(latest).map(k => latest[k]).filter(e => e.type !== 'stop')
+      .map(e => ({ key: medKey(e.name), name: e.name, dose: e.dose || '' }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /* ---------- day helpers ---------- */
+  function hasAnswers(d) {
+    if (!d || d.deleted) return false;
+    for (const k of NUM_FIELDS) if (num(d[k]) !== null) return true;
+    if (d.benefit || d.erectionNA || d.sideEffectsNone) return true;
+    if (isObj(d.medsTaken) && Object.keys(d.medsTaken).length) return true;
+    if (isObj(d.sideEffects) && Object.keys(d.sideEffects).length) return true;
+    if (Array.isArray(d.tags) && d.tags.length) return true;
+    if (typeof d.note === 'string' && d.note.trim()) return true;
+    return false;
+  }
+  function dayStatus(d) { if (!d || d.deleted) return 'empty'; if (d.completed) return 'done'; return hasAnswers(d) ? 'partial' : 'empty'; }
+  function domainScore(d, keys) { return mean(keys.map(k => d[k])); }
+  function loggedDays(data, from, to) {
+    return Object.values(data.days).filter(d => !d.deleted && d.date >= from && d.date <= to && hasAnswers(d))
+      .sort((a, b) => a.date < b.date ? -1 : 1);
+  }
+  function isSteady(d) {
+    const a = num(d.energyAM), p = num(d.energyPM), e = num(d.energyEve);
+    if (a === null || p === null || e === null) return null;
+    return Math.min(a, p, e) >= 3 && (a - e) <= 1;
+  }
+  function vitalFlags(d) {
+    const out = [];
+    if (num(d.bpSys) !== null && num(d.bpDia) !== null && (d.bpSys >= 140 || d.bpDia >= 90)) out.push('BP ' + d.bpSys + '/' + d.bpDia);
+    else if (num(d.bpSys) !== null && d.bpSys >= 140) out.push('Systolic ' + d.bpSys);
+    else if (num(d.bpDia) !== null && d.bpDia >= 90) out.push('Diastolic ' + d.bpDia);
+    if (num(d.hr) !== null && d.hr > 100) out.push('HR ' + d.hr);
+    return out;
+  }
+  function currentStreak(data, endDate) {
+    let d = endDate;
+    const st = data.days[d];
+    if (!(st && !st.deleted && st.completed)) d = addDays(d, -1);
+    let n = 0;
+    for (;;) { const r = data.days[d]; if (r && !r.deleted && r.completed) { n++; d = addDays(d, -1); } else break; }
+    return n;
+  }
+
+  /* ---------- statistics ---------- */
+  function rangeStats(data, from, to, extra) {
+    const days = loggedDays(data, from, to);
+    const s = Object.assign({ from: from, to: to, n: days.length, days: days }, extra || {});
+    SCALE_FIELDS.concat(['sleepHours', 'benefitHours']).forEach(k => { s[k] = mean(days.map(d => d[k])); });
+    s.adhd = mean(days.map(d => domainScore(d, ADHD)));
+    s.moodDomain = mean(days.map(d => domainScore(d, MOOD)));
+    s.energy = mean(days.map(d => domainScore(d, ENERGY)));
+    s.benefitN = days.filter(d => num(d.benefitHours) !== null).length;
+    const app = days.map(d => num(d.appetite)).filter(v => v !== null);
+    s.appetiteN = app.length; s.appetiteLow = app.filter(v => v <= 2).length; s.appetiteHigh = app.filter(v => v >= 4).length;
+    s.erectionNA = days.filter(d => d.erectionNA).length;
+    const crash = days.map(d => num(d.crash)).filter(v => v !== null);
+    s.crashN = crash.length; s.crashDays = crash.filter(v => v >= 1).length; s.roughCrashDays = crash.filter(v => v >= 2).length;
+    const conn = days.map(d => num(d.connection)).filter(v => v !== null);
+    s.connN = conn.length; s.indifferent = conn.filter(v => v <= 2).length;
+    const st = days.map(isSteady).filter(v => v !== null);
+    s.energyN = st.length; s.steady = st.filter(Boolean).length;
+    /* adherence */
+    const adh = {};
+    days.forEach(d => {
+      activeMeds(data, d.date).forEach(m => {
+        const a = adh[m.key] || (adh[m.key] = { name: m.name, dose: m.dose, taken: 0, answered: 0 });
+        a.name = m.name; a.dose = m.dose;
+        const v = isObj(d.medsTaken) ? d.medsTaken[m.key] : undefined;
+        if (v === true || v === false) { a.answered++; if (v) a.taken++; }
+      });
+    });
+    s.adherence = adh;
+    /* side effects */
+    const se = {};
+    days.forEach(d => {
+      if (!isObj(d.sideEffects)) return;
+      Object.keys(d.sideEffects).forEach(name => {
+        const lvl = num(d.sideEffects[name]); if (!lvl) return;
+        const r = se[name] || (se[name] = { days: 0, worst: 0, dates: [] });
+        r.days++; r.worst = Math.max(r.worst, lvl); r.dates.push(d.date);
+      });
+    });
+    s.sideEffects = se;
+    s.sideEffectsNoneDays = days.filter(d => d.sideEffectsNone).length;
+    /* vitals */
+    s.sys = minMax(days.map(d => d.bpSys)); s.dia = minMax(days.map(d => d.bpDia)); s.hrStats = minMax(days.map(d => d.hr));
+    s.flagged = [];
+    days.forEach(d => { const f = vitalFlags(d); if (f.length) s.flagged.push({ date: d.date, text: f.join(', ') }); });
+    s.tagged = days.filter(d => (Array.isArray(d.tags) && d.tags.length) || (typeof d.note === 'string' && d.note.trim()))
+      .map(d => ({ date: d.date, tags: Array.isArray(d.tags) ? d.tags.slice() : [], note: typeof d.note === 'string' ? d.note.trim() : '' }));
+    return s;
+  }
+  function weekStats(data, w) {
+    const start = data.settings.startDate; if (!start) return null;
+    const r = weekRange(w, start);
+    const s = rangeStats(data, r.from, r.to, { week: w });
+    const rec = data.weeks[String(w)];
+    s.reflection = rec && !rec.deleted ? rec : null;
+    return s;
+  }
+  /* Baseline = Week 1 if it has >=3 logged days, else the earliest week that does */
+  function baselineWeek(data, upTo) {
+    for (let w = 1; w <= upTo; w++) { const s = weekStats(data, w); if (s && s.n >= 3) return s; }
+    return null;
+  }
+
+  /* ---------- the five questions ---------- */
+  const FIVE = [
+    { key: 'action', title: 'Ideas → action', reflect: 'qAction' },
+    { key: 'pleasure', title: 'Pleasure vs productivity', reflect: 'qPleasure' },
+    { key: 'connection', title: 'Connection vs indifference', reflect: 'qConnection' },
+    { key: 'energy', title: 'Sustainable energy', reflect: 'qEnergy' },
+    { key: 'libido', title: 'Sexual desire', reflect: 'qLibido' }
+  ];
+  function threeWay(d, labels) { const r = dir(d); return r === 1 ? labels[0] : r === -1 ? labels[2] : labels[1]; }
+  function toneOf(d, higherGood) { const r = dir(d); if (r === null) return 'na'; if (r === 0) return 'flat'; return (r === 1) === higherGood ? 'good' : 'bad'; }
+  function cmpText(label, cur, base, prev, field) {
+    let t = label + ' ' + f1(cur[field]);
+    if (base && num(base[field]) !== null && num(cur[field]) !== null) t += ' vs baseline ' + f1(base[field]) + ' (' + sgn(cur[field] - base[field]) + ')';
+    if (prev && num(prev[field]) !== null && num(cur[field]) !== null) t += '; vs previous week ' + sgn(cur[field] - prev[field]);
+    return t;
+  }
+  /* cur/base/prev are stats objects; base may equal cur (baseline week) */
+  function fiveQuestions(cur, base, prev, opts) {
+    opts = opts || {};
+    const baseLabel = opts.baseLabel || 'baseline';
+    if (!cur || cur.n < 3) {
+      return FIVE.map(q => Object.assign({}, q, { verdict: 'Not enough entries yet', tone: 'na',
+        detail: cur ? (cur.n + ' of 3 needed check-ins') : '' }));
+    }
+    const isBase = !!(base && base.from === cur.from);
+    const b = base && base.n >= 3 && !isBase ? base : null;
+    const p = prev && prev.n >= 3 ? prev : null;
+    const noBase = isBase ? { verdict: 'Baseline – the reference week', tone: 'base' } : { verdict: 'No ' + baseLabel + ' to compare with yet', tone: 'na' };
+    const fix = (t) => t.replace(' vs baseline ', ' vs ' + baseLabel + ' ');
+    const out = [];
+    /* 1 ideas -> action */
+    (function () {
+      const q = Object.assign({}, FIVE[0]);
+      if (num(cur.action) === null) { q.verdict = 'No answers yet'; q.tone = 'na'; q.detail = ''; }
+      else if (!b) Object.assign(q, noBase, { detail: 'Turning ideas into action ' + f1(cur.action) + (p ? '; vs previous week ' + sgn(cur.action - p.action) : '') });
+      else {
+        const d = cur.action - b.action;
+        q.verdict = threeWay(d, ['Easier', 'About the same', 'Harder']); q.tone = toneOf(d, true);
+        q.detail = fix(cmpText('Turning ideas into action', cur, b, p, 'action'));
+      }
+      out.push(q);
+    })();
+    /* 2 pleasure vs productivity */
+    (function () {
+      const q = Object.assign({}, FIVE[1]);
+      if (num(cur.joy) === null || num(cur.finish) === null) { q.verdict = 'No answers yet'; q.tone = 'na'; q.detail = ''; }
+      else if (!b || num(b.joy) === null || num(b.finish) === null) Object.assign(q, noBase, { detail: 'Joy ' + f1(cur.joy) + ' · finishing ' + f1(cur.finish) });
+      else {
+        const dj = dir(cur.joy - b.joy), df = dir(cur.finish - b.finish);
+        if (dj === 1 && df === 1) { q.verdict = 'Pleasure and productivity both up'; q.tone = 'good'; }
+        else if (df === 1) { q.verdict = 'More productive, pleasure not following (worth raising)'; q.tone = 'warn'; }
+        else if (dj === 1) { q.verdict = 'More pleasure, productivity unchanged'; q.tone = 'good'; }
+        else if (dj === -1 && df === -1) { q.verdict = 'Both down'; q.tone = 'bad'; }
+        else if (dj === -1) { q.verdict = 'Pleasure down, productivity unchanged (worth raising)'; q.tone = 'bad'; }
+        else if (df === -1) { q.verdict = 'Productivity down, pleasure unchanged'; q.tone = 'bad'; }
+        else { q.verdict = 'Neither changed'; q.tone = 'flat'; }
+        q.detail = 'Joy ' + f1(cur.joy) + ' (' + sgn(cur.joy - b.joy) + ') vs finishing ' + f1(cur.finish) + ' (' + sgn(cur.finish - b.finish) + '), change from ' + baseLabel;
+      }
+      out.push(q);
+    })();
+    /* 3 connection vs indifference */
+    (function () {
+      const q = Object.assign({}, FIVE[2]);
+      if (num(cur.connection) === null) { q.verdict = 'No answers yet'; q.tone = 'na'; q.detail = ''; }
+      else {
+        const ind = 'indifferent days ' + cur.indifferent + ' of ' + cur.connN;
+        if (!b) Object.assign(q, noBase, { detail: 'Connection ' + f1(cur.connection) + ' · ' + ind });
+        else {
+          const d = cur.connection - b.connection;
+          q.verdict = threeWay(d, ['More connected', 'About the same', 'Less connected']); q.tone = toneOf(d, true);
+          q.detail = fix(cmpText('Connection', cur, b, p, 'connection')) + ' · ' + ind;
+        }
+      }
+      out.push(q);
+    })();
+    /* 4 sustainable energy (verdict from steady-day share, needs no baseline) */
+    (function () {
+      const q = Object.assign({}, FIVE[3]);
+      if (!cur.energyN) { q.verdict = 'No answers yet'; q.tone = 'na'; q.detail = ''; }
+      else {
+        const share = cur.steady / cur.energyN;
+        if (share >= 0.6) { q.verdict = 'Steady on most days'; q.tone = 'good'; }
+        else if (share >= 0.3) { q.verdict = 'Uneven on some days'; q.tone = 'flat'; }
+        else { q.verdict = 'Often uneven'; q.tone = 'bad'; }
+        let t = 'AM ' + f1(cur.energyAM) + ' · PM ' + f1(cur.energyPM) + ' · Eve ' + f1(cur.energyEve) + ' · steady days ' + cur.steady + ' of ' + cur.energyN;
+        if (cur.benefitN) t += ' · benefit ≈' + f1(cur.benefitHours) + ' h';
+        if (cur.crashN) t += ' · crash days ' + cur.crashDays + ' of ' + cur.crashN;
+        if (b && num(b.energy) !== null && num(cur.energy) !== null) t += ' · mean energy ' + sgn(cur.energy - b.energy) + ' vs ' + baseLabel;
+        q.detail = t;
+      }
+      out.push(q);
+    })();
+    /* 5 libido */
+    (function () {
+      const q = Object.assign({}, FIVE[4]);
+      if (num(cur.libido) === null) { q.verdict = 'No answers yet'; q.tone = 'na'; q.detail = ''; }
+      else if (!b || num(b.libido) === null) Object.assign(q, noBase, { detail: 'Sexual desire ' + f1(cur.libido) + (p && num(p.libido) !== null ? '; vs previous week ' + sgn(cur.libido - p.libido) : '') });
+      else {
+        const d = cur.libido - b.libido;
+        q.verdict = threeWay(d, ['Improving', 'Unchanged', 'Declining']); q.tone = toneOf(d, true);
+        q.detail = fix(cmpText('Sexual desire', cur, b, p, 'libido'));
+      }
+      out.push(q);
+    })();
+    return out;
+  }
+  /* value shown per week in compact rows */
+  function fiveValue(key, s) {
+    if (!s || !s.n) return '–';
+    if (key === 'action') return f1(s.action);
+    if (key === 'pleasure') return 'J ' + f1(s.joy) + ' / F ' + f1(s.finish);
+    if (key === 'connection') return f1(s.connection);
+    if (key === 'energy') return s.energyN ? (s.steady + '/' + s.energyN + ' steady') : '–';
+    if (key === 'libido') return f1(s.libido);
+    return '–';
+  }
+
+  /* ---------- series helpers for charts ---------- */
+  function dailyPoints(days, fn) {
+    return days.map(d => ({ x: dayNum(d.date), v: fn(d) })).filter(p => p.v !== null && p.v !== undefined && isFinite(p.v));
+  }
+  /* trailing rolling mean over `win` calendar days, evaluated at each point */
+  function rollingMean(points, win) {
+    return points.map((p, i) => {
+      let s = 0, c = 0;
+      for (let j = i; j >= 0 && points[j].x > p.x - win; j--) { s += points[j].v; c++; }
+      return { x: p.x, v: s / c };
+    });
+  }
+  /* break lines where consecutive points are more than maxGap apart (x units) */
+  function splitSegments(points, maxGap) {
+    const segs = []; let cur = [];
+    points.forEach((p, i) => { if (i > 0 && p.x - points[i - 1].x > maxGap) { segs.push(cur); cur = []; } cur.push(p); });
+    if (cur.length) segs.push(cur);
+    return segs;
+  }
+
+  /* ---------- demo data ---------- */
+  function rng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function generateDemo(today) {
+    const R = rng(20261216);
+    const clamp = v => Math.max(1, Math.min(5, Math.round(v)));
+    const noise = s => (R() - 0.5) * 2 * s;
+    const data = emptyData();
+    const start = addDays(today, -41);
+    const ts = new Date().toISOString();
+    data.settings = { updatedAt: ts, name: 'Demo patient', startDate: start, weightUnit: 'kg', includeIntimacy: true };
+    data.medEvents = {
+      demo1: { id: 'demo1', date: start, name: 'Amfetamine (example)', dose: '30 mg', type: 'start', note: 'Morning', updatedAt: ts },
+      demo2: { id: 'demo2', date: start, name: 'Medication B', dose: '20 mg', type: 'start', note: '', updatedAt: ts },
+      demo3: { id: 'demo3', date: addDays(start, 21), name: 'Amfetamine (example)', dose: '40 mg', type: 'change', note: 'Dose increased at review', updatedAt: ts }
+    };
+    const missed = { 9: true, 23: true, 24: true };
+    const notes = { 2: 'First week, a bit queasy in the mornings.', 12: 'Cleared the whole inbox — first time in months.', 22: 'Dose went up today.', 30: 'Dinner with friends, actually enjoyed it.', 37: 'Long day, flat in the evening.' };
+    for (let i = 0; i <= 41; i++) {
+      if (missed[i]) continue;
+      const date = addDays(start, i);
+      const p = i / 41;
+      const wk = Math.floor(i / 7) + 1;
+      const after = i >= 21;
+      const adhdBase = 2.0 + 2.0 * p + (after ? 0.3 : 0);
+      const moodBase = i < 14 ? 2.2 : 2.2 + 1.2 * ((i - 14) / 27);
+      const d = { date: date, updatedAt: ts, completed: true };
+      d.medsTaken = { 'amfetamine (example)': R() > 0.06, 'medication b': R() > 0.04 };
+      if (d.medsTaken['amfetamine (example)']) d.medTimes = { 'amfetamine (example)': R() > 0.5 ? '07:30' : '08:00' };
+      d.focus = clamp(adhdBase + noise(0.8)); d.action = clamp(adhdBase - 0.2 + noise(0.9));
+      d.organize = clamp(adhdBase - 0.3 + noise(0.8)); d.finish = clamp(adhdBase + 0.1 + noise(0.9));
+      d.mood = clamp(moodBase + noise(0.8)); d.joy = clamp(moodBase - 0.3 + noise(0.9));
+      d.interest = clamp(moodBase + noise(0.8)); d.connection = clamp(moodBase - 0.2 + noise(0.9));
+      d.energyAM = clamp(2.6 + 1.4 * p + noise(0.7)); d.energyPM = clamp(2.4 + 1.2 * p + noise(0.8));
+      d.energyEve = clamp(1.9 + 1.6 * p + noise(0.7));
+      d.sleepHours = Math.max(4, Math.min(9, Math.round(6.6 + noise(1.3) - (after && i < 28 ? 0.8 : 0))));
+      d.sleepQuality = clamp(3 + noise(1.1) - (after && i < 28 ? 0.6 : 0));
+      d.appetite = clamp(i < 10 ? 2 + noise(0.8) : 3 + noise(0.9) - (after ? 0.4 : 0));
+      d.libido = clamp((i < 21 ? 3.0 : 2.1) + noise(0.8));
+      if (R() < 0.12) { d.erectionNA = true; d.erection = null; delete d.erection; } else d.erection = clamp((i < 21 ? 3.6 : 3.1) + noise(0.8));
+      const bh = i < 7 ? 5 : i < 21 ? 7 : 9;
+      const bcode = BENEFIT.find(b => b.hours === bh) || BENEFIT[3];
+      d.benefit = bcode.code; d.benefitHours = bcode.hours;
+      d.crash = R() < (i < 21 ? 0.5 : 0.3) ? (R() < 0.3 ? 2 : 1) : 0;
+      const se = {};
+      if (i < 7 && R() < 0.7) se['Nausea'] = R() < 0.3 ? 2 : 1;
+      if (i < 4 && R() < 0.8) se['Headache'] = 1;
+      if (R() < 0.35) se['Dry mouth'] = 1;
+      if (after && i < 30 && R() < 0.5) se['Trouble falling asleep'] = R() < 0.3 ? 2 : 1;
+      if (i < 12 && R() < 0.2) se['Emotional flatness'] = 1;
+      if (Object.keys(se).length) d.sideEffects = se; else d.sideEffectsNone = true;
+      if (i % 3 === 0) {
+        d.bpSys = Math.round(122 + noise(8) + (after ? 6 : 0)); d.bpDia = Math.round(79 + noise(6) + (after ? 3 : 0));
+        d.hr = Math.round(76 + noise(9) + (after ? 6 : 0));
+      }
+      if (i === 27) { d.bpSys = 143; d.bpDia = 91; d.hr = 104; }
+      if (R() < 0.18) d.tags = [TAGS[Math.floor(R() * TAGS.length)]];
+      if (notes[i]) d.note = notes[i];
+      void wk;
+      data.days[date] = d;
+    }
+    /* today partial so the demo shows "Continue" */
+    const t = data.days[today];
+    if (t) { t.completed = false; ['organize', 'finish', 'mood', 'joy', 'interest', 'connection', 'energyAM', 'energyPM', 'energyEve', 'sleepHours', 'sleepQuality', 'appetite', 'libido', 'erection', 'erectionNA', 'benefit', 'benefitHours', 'crash', 'sideEffects', 'sideEffectsNone', 'bpSys', 'bpDia', 'hr', 'tags', 'note'].forEach(k => delete t[k]); t.lastStep = 2; }
+    const refl = [
+      { qAction: 2, qPleasure: 4, qConnection: 2, qEnergy: 2, qLibido: 3, global: 3, safety: 0, weight: 82.4, win: 'Got through the first week.', hard: 'Nausea most mornings.', question: 'Is the nausea expected to pass?' },
+      { qAction: 4, qPleasure: 2, qConnection: 2, qEnergy: 3, qLibido: 3, global: 4, safety: 0, weight: 82.0, win: 'Started tasks without the usual fight.', hard: 'Still not enjoying much.', question: '' },
+      { qAction: 4, qPleasure: 2, qConnection: 3, qEnergy: 3, qLibido: 3, global: 4, safety: 0, weight: 81.6, win: 'Finished the tax forms.', hard: 'Afternoon crashes.', question: 'Could the dose last longer?' },
+      { qAction: 5, qPleasure: 2, qConnection: 3, qEnergy: 3, qLibido: 2, global: 4, safety: 0, weight: 81.1, win: 'Whole days of focus.', hard: 'Sleep worse since the increase.', question: 'Is the lower libido from the medication?' },
+      { qAction: 4, qPleasure: 1, qConnection: 4, qEnergy: 4, qLibido: 2, global: 4, safety: 0, weight: 80.9, win: 'Laughed a lot at a friend’s birthday.', hard: 'Desire still low.', question: 'Options for the sexual side effects?' }
+    ];
+    refl.forEach((r, i) => { data.weeks[String(i + 1)] = Object.assign({ week: i + 1, updatedAt: ts, completed: true }, r); });
+    return data;
+  }
+
+  return {
+    EPOCH, THRESHOLD, ADHD, MOOD, ENERGY, SCALE_FIELDS, NUM_FIELDS, BENEFIT, SIDE_EFFECTS, TAGS, SEVERITY, LIMITS, FIVE,
+    pad2, ymd, isYMD, toDate, addDays, dayNum, fromDayNum, daysBetween, weekOf, weekRange, datesBetween, targetDate, minDate, maxDate,
+    fmtDay, fmtDate, fmtWeekday, fmtLong, fmtRange,
+    num, mean, round1, f1, sgn, dir, minMax,
+    emptyData, clone, normalizeData, newer, mergeData, tombstoneAll, stableStringify, scriptSafeJSON, extractEmbeddedJSON, parseImport,
+    medKey, isStimulant, liveEvents, activeMeds,
+    hasAnswers, dayStatus, domainScore, loggedDays, isSteady, vitalFlags, currentStreak,
+    rangeStats, weekStats, baselineWeek, fiveQuestions, fiveValue,
+    dailyPoints, rollingMean, splitSegments, generateDemo
+  };
+})();
+/* ======================= PURE LOGIC END ======================= */
+
+/* ======================= STORAGE LAYER ======================= */
+const LS_DATA = 'wbt.v1.data';
+const LS_META = 'wbt.v1.meta';
+const FILE_NAME = 'Wellbeing-Tracker.html';
+
+const Store = {
+  ok: true,
+  test() {
+    try { const k = 'wbt.v1.test'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; }
+  },
+  get(k) { try { return localStorage.getItem(k); } catch (e) { this.ok = false; return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { this.ok = false; return false; } },
+  remove(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+};
+
+const IDB = {
+  open() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('IndexedDB unavailable')); return; }
+      const r = indexedDB.open('wbt', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('handles'); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async run(mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('handles', mode);
+      const q = fn(tx.objectStore('handles'));
+      tx.oncomplete = () => { res(q && q.result); db.close(); };
+      tx.onerror = () => { rej(tx.error); db.close(); };
+      tx.onabort = () => { rej(tx.error); db.close(); };
+    });
+  },
+  get(k) { return this.run('readonly', s => s.get(k)); },
+  set(k, v) { return this.run('readwrite', s => s.put(v, k)); },
+  del(k) { return this.run('readwrite', s => s.delete(k)); }
+};
+
+const FileSave = { supported: typeof window.showSaveFilePicker === 'function' };
+/* Web mode: the page was opened from a web address (how phones use it). Entries live in this browser;
+   "backing up" shares a small data file (e.g. to Google Drive) that the tracker file on a computer can merge. */
+const WEB = /^https?:$/.test(location.protocol);
+function daysSinceBackup() {
+  if (!S.meta.lastBackupAt) return null;
+  return Math.max(0, Math.floor((Date.now() - Date.parse(S.meta.lastBackupAt)) / 86400000));
+}
+function backupDue() { if (isFileSaved()) return false; const d = daysSinceBackup(); return d === null ? Object.keys(S.data.days).length >= 3 : d >= 7; }
+/* Must be called directly from a tap (the share sheet needs a user gesture) */
+function backupShare() {
+  if (S.demo) { toast('Demo mode — nothing is saved.'); return Promise.resolve(false); }
+  const name = 'wellbeing-data-' + today() + '.json';
+  const text = JSON.stringify(S.data);
+  let file = null;
+  try { file = new File([text], name, { type: 'application/json' }); } catch (e) { file = null; }
+  if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+    return navigator.share({ files: [file], title: 'Wellbeing tracker data' }).then(() => {
+      markFileSaved(); toast('Backup shared.'); return true;
+    }).catch(e => {
+      if (e && e.name === 'AbortError') return false;
+      downloadText(name, text, 'application/json'); markFileSaved();
+      openOverlay({ type: 'message', title: 'Backup downloaded', body: 'Sharing wasn’t available, so the backup file ' + name + ' was downloaded instead. Upload it to your cloud folder (e.g. Google Drive).' });
+      return true;
+    });
+  }
+  downloadText(name, text, 'application/json'); markFileSaved();
+  openOverlay({ type: 'message', title: 'Backup downloaded', body: 'The backup file ' + name + ' was downloaded. Put it in your cloud folder (e.g. Google Drive). On your computer, open the tracker file and use Settings → Merge data from another copy to bring these entries in.' });
+  return Promise.resolve(true);
+}
+
+/* Build the full HTML document with the current data embedded */
+function buildFileHtml() {
+  const clone = document.documentElement.cloneNode(true);
+  const body = clone.querySelector('body');
+  const head = clone.querySelector('head');
+  /* drop anything injected by extensions; keep only our own static nodes */
+  const keepBody = ['app', 'overlay-root', 'tracker-data', 'wbt-main'];
+  if (body) Array.from(body.children).forEach(el => { if (!(keepBody.indexOf(el.id) >= 0 || el.tagName === 'NOSCRIPT')) el.remove(); });
+  if (head) Array.from(head.children).forEach(el => {
+    const t = el.tagName;
+    if (t === 'META' || t === 'TITLE' || (t === 'STYLE' && el.hasAttribute('data-wbt'))) return;
+    el.remove();
+  });
+  ['app', 'overlay-root'].forEach(id => {
+    const el = clone.querySelector('#' + id);
+    if (el) { el.innerHTML = ''; Array.from(el.attributes).forEach(a => { if (a.name !== 'id') el.removeAttribute(a.name); }); }
+  });
+  const ds = clone.querySelector('#tracker-data');
+  ds.textContent = Logic.scriptSafeJSON(S.data);
+  return '<!DOCTYPE html>\n' + clone.outerHTML;
+}
+
+function downloadText(name, text, type) {
+  const blob = new Blob([text], { type: type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+  const host = document.getElementById('overlay-root');
+  host.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+
+/* ======================= STATE ======================= */
+const S = {
+  data: null,
+  demo: false,
+  storageOK: true,
+  embeddedWarning: false,
+  meta: { lastFileSaveAt: null, lastChangeAt: null },
+  handle: null,
+  handlePerm: 'none',
+  tab: 'today',
+  view: null,          /* {type:'checkin',date,step} | {type:'done',date} | {type:'reflect',week,back} | {type:'week',week} */
+  useToday: false,     /* after-midnight switch */
+  anim: '',
+  trends: { range: '4', adhd: ['avg'], mood: ['avg'] },
+  report: { from: null, to: null, intimacy: true, notes: true, appendix: false },
+  overlay: null,
+  welcomeMeds: null,
+  dismissedWarning: false
+};
+let lastTs = '';
+function nowISO() {
+  let t = new Date().toISOString();
+  if (t <= lastTs) t = new Date(Date.parse(lastTs) + 1).toISOString();
+  lastTs = t; return t;
+}
+function today() { return Logic.ymd(new Date()); }
+function isDemoUrl() {
+  try { return new URLSearchParams(location.search).get('demo') === '1' || location.hash === '#demo'; } catch (e) { return false; }
+}
+
+function saveLocal() {
+  if (S.demo) return;
+  const ok = Store.set(LS_DATA, JSON.stringify(S.data)) && Store.set(LS_META, JSON.stringify(S.meta));
+  if (!ok && S.storageOK) { S.storageOK = false; render(); }
+}
+/* call after every change to S.data */
+function persist() {
+  if (S.demo) return;
+  S.meta.lastChangeAt = nowISO();
+  saveLocal();
+  updatePill();
+}
+function isFileSaved() {
+  return !!S.meta.lastFileSaveAt && (!S.meta.lastChangeAt || S.meta.lastFileSaveAt >= S.meta.lastChangeAt);
+}
+function markFileSaved() { S.meta.lastFileSaveAt = nowISO(); S.meta.lastBackupAt = S.meta.lastFileSaveAt; saveLocal(); updatePill(); }
+function autoSaving() { return FileSave.supported && !!S.handle && S.handlePerm === 'granted'; }
+
+async function saveToFile(auto) {
+  if (S.demo) { toast('Demo mode — nothing is saved.'); return false; }
+  const html = buildFileHtml();
+  if (FileSave.supported) {
+    try {
+      let h = S.handle;
+      if (h) {
+        let p = await h.queryPermission({ mode: 'readwrite' });
+        if (p !== 'granted') {
+          if (auto) { S.handlePerm = p; updatePill(); return false; }
+          p = await h.requestPermission({ mode: 'readwrite' });
+        }
+        S.handlePerm = p;
+        if (p !== 'granted') throw new Error('Permission to write to the file was not given.');
+      } else {
+        if (auto) return false;
+        h = await window.showSaveFilePicker({ suggestedName: FILE_NAME, types: [{ description: 'Tracker page (HTML)', accept: { 'text/html': ['.html', '.htm'] } }] });
+        S.handle = h; S.handlePerm = 'granted';
+        try { await IDB.set('file', h); } catch (e) { /* handle still works for this visit */ }
+      }
+      const w = await h.createWritable();
+      await w.write(html); await w.close();
+      markFileSaved();
+      toast('Saved to file “' + h.name + '”.');
+      if (S.tab === 'settings') render();
+      return true;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return false;
+      if (auto) { toast('Couldn’t write to the file automatically — tap the status pill to save.'); updatePill(); return false; }
+      downloadText(FILE_NAME, html, 'text/html');
+      markFileSaved();
+      openOverlay({ type: 'message', title: 'Saved as a download instead',
+        body: 'The tracker couldn’t write to the file directly (' + ((e && e.message) || 'unknown error') + '). A fresh copy called ' + FILE_NAME + ' was downloaded instead. Replace the old copy in your cloud folder with it.' });
+      return true;
+    }
+  }
+  downloadText(FILE_NAME, html, 'text/html');
+  markFileSaved();
+  openOverlay({ type: 'message', title: 'Downloaded a fresh copy',
+    body: 'A file called ' + FILE_NAME + ' (with all your entries inside) was downloaded. Replace the old copy in your cloud folder (e.g. Google Drive) with it, and open that copy next time. On a phone: open the Drive app → + → Upload, choose the downloaded file, then delete the older copy.' });
+  return true;
+}
+async function afterCompletionSave() {
+  if (S.demo || !FileSave.supported || !S.handle) return;
+  await saveToFile(true);
+  render();
+}
+
+/* ======================= UI HELPERS ======================= */
+const $ = (sel, root) => (root || document).querySelector(sel);
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const f1 = Logic.f1;
+function settings() { return S.data.settings; }
+function intimacyOn() { return settings().includeIntimacy !== false; }
+function startDate() { return settings().startDate; }
+/* Changing the start date renumbers the weeks, so weekly reflections move with the dates they were written for */
+function setStartDate(v) {
+  const s = settings(); const old = s.startDate;
+  if (old && old !== v) {
+    const ts = nowISO(); const moved = {};
+    Object.keys(S.data.weeks).forEach(k => {
+      const r = S.data.weeks[k]; if (r.deleted) return;
+      const mid = Logic.addDays(Logic.weekRange(Number(k), old).from, 3);
+      const nw = Logic.weekOf(mid, v);
+      if (nw === Number(k)) return;
+      if (nw >= 1 && !moved[nw]) moved[nw] = Object.assign({}, r, { week: nw, updatedAt: ts });
+      S.data.weeks[k] = { week: Number(k), deleted: true, completed: false, updatedAt: ts };
+    });
+    Object.keys(moved).forEach(k => { S.data.weeks[k] = moved[k]; });
+  }
+  s.startDate = v; s.updatedAt = nowISO();
+}
+function currentWeek() { const s = startDate(); return s ? Math.max(1, Logic.weekOf(today(), s)) : 1; }
+function getDay(date) { const d = S.data.days[date]; return d && !d.deleted ? d : null; }
+function ensureDay(date) {
+  let d = S.data.days[date];
+  if (!d || d.deleted) { d = { date: date, updatedAt: nowISO(), completed: false }; S.data.days[date] = d; }
+  return d;
+}
+function updateDay(date, fn) { const d = ensureDay(date); fn(d); d.updatedAt = nowISO(); persist(); }
+function setDayField(date, key, value) {
+  updateDay(date, d => { if (value === null || value === undefined) delete d[key]; else d[key] = value; });
+}
+function getWeekRec(w) { const r = S.data.weeks[String(w)]; return r && !r.deleted ? r : null; }
+function updateWeek(w, fn) {
+  let r = S.data.weeks[String(w)];
+  if (!r || r.deleted) { r = { week: w, updatedAt: nowISO(), completed: false }; S.data.weeks[String(w)] = r; }
+  fn(r); r.updatedAt = nowISO(); persist();
+}
+function newId() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+let toastTimer = null;
+function toast(msg) {
+  const host = $('#overlay-root .toast-host'); if (!host) return;
+  host.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { host.innerHTML = ''; }, 4200);
+}
+
+const ICONS = {
+  today: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>',
+  trends: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 3 6-8 3 3"/><path d="M3 21h18"/></svg>',
+  weekly: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  chart: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 52h48"/><path d="M12 44l12-12 10 7 18-20"/><circle cx="24" cy="32" r="2.5"/><circle cx="34" cy="39" r="2.5"/><circle cx="52" cy="19" r="2.5"/></svg>'
+};
+
+/* ======================= QUESTION DEFINITIONS ======================= */
+const ENERGY_WORDS = ['Drained', 'Low', 'Okay', 'Good', 'Energised'];
+const RATINGS = {
+  focus: { label: 'Staying focused', words: ['Couldn’t focus', 'Scattered', 'So-so', 'Mostly focused', 'Locked in'] },
+  action: { label: 'Turning ideas into action', words: ['Stuck', 'Mostly stuck', 'Got some going', 'Started fairly easily', 'Just started'] },
+  organize: { label: 'Staying organised', words: ['Chaotic', 'Messy', 'Partly organised', 'Mostly organised', 'On top of things'] },
+  finish: { label: 'Finishing what I started', words: ['Finished nothing', 'Finished little', 'Finished some', 'Finished most', 'Finished what mattered'] },
+  mood: { label: 'Overall mood', words: ['Very low', 'Low', 'Okay', 'Fairly good', 'Good'] },
+  joy: { label: 'Pleasure / joy', words: ['None', 'A little', 'Some', 'Quite a bit', 'Plenty'] },
+  interest: { label: 'Interest in things', words: ['Nothing appealed', 'Little appealed', 'Some interest', 'Fairly interested', 'Curious, engaged'] },
+  connection: { label: 'Emotional connection', words: ['Numb, indifferent', 'Distant', 'Mixed', 'Fairly connected', 'Warm, connected'] },
+  energyAM: { label: 'Morning', words: ENERGY_WORDS },
+  energyPM: { label: 'Afternoon', words: ENERGY_WORDS },
+  energyEve: { label: 'Evening', words: ENERGY_WORDS },
+  sleepQuality: { label: 'Sleep quality', words: ['Awful', 'Poor', 'Okay', 'Good', 'Restful'] },
+  libido: { label: 'Sexual desire', words: ['None', 'Low', 'Some', 'Moderate', 'Strong'] },
+  erection: { label: 'Erections (incl. morning)', words: ['Very poor', 'Poor', 'Fair', 'Good', 'Fully reliable'] }
+};
+const APPETITE = ['Much less', 'Less', 'Usual', 'More', 'Much more'];
+const SLEEP_H = [{ v: 4, l: '≤4' }, { v: 5, l: '5' }, { v: 6, l: '6' }, { v: 7, l: '7' }, { v: 8, l: '8' }, { v: 9, l: '9+' }];
+const CRASH = ['None', 'Mild', 'Rough'];
+const CARDS = [
+  { id: 'meds', title: 'Medication', lead: 'First, the easy one — did you take your meds?', dom: 'd-teal' },
+  { id: 'focus', title: 'Focus & action', lead: 'How did your head work today?', dom: 'd-blue', items: ['focus', 'action', 'organize', 'finish'] },
+  { id: 'mood', title: 'Mood & connection', lead: 'And how did today feel?', dom: 'd-amber', items: ['mood', 'joy', 'interest', 'connection'] },
+  { id: 'body', title: 'Body', lead: 'A quick body check.', dom: 'd-green' },
+  { id: 'intimacy', title: 'Intimacy', lead: 'Two private ones — only you and your doctor see these.', dom: 'd-purple' },
+  { id: 'effects', title: 'Medication effect & side effects', lead: 'How did the medication treat you today?', dom: 'd-teal' },
+  { id: 'vitals', title: 'Vitals & notes', lead: 'Optional extras — skip freely.', dom: 'd-grey' }
+];
+const REFLECT = [
+  { key: 'qAction', q: 'Turning ideas into action this week was…', opts: ['Much harder', 'Harder', 'Same', 'Easier', 'Much easier'] },
+  { key: 'qPleasure', q: 'This week I felt…', opts: ['More pleasure AND more productive', 'More productive, but not more pleasure', 'More pleasure, not more productive', 'No real change', 'Both worse'] },
+  { key: 'qConnection', q: 'Emotionally I was…', opts: ['Mostly indifferent', 'More indifferent than connected', 'Mixed', 'More connected', 'Clearly connected'] },
+  { key: 'qEnergy', q: 'My energy through the day…', opts: ['Crashed most days', 'Often crashed', 'Uneven', 'Mostly steady', 'Steady all day'] },
+  { key: 'qLibido', q: 'Sexual desire compared with last week…', opts: ['Clearly worse', 'Slightly worse', 'Unchanged', 'Slightly better', 'Clearly better'], intimacy: true },
+  { key: 'global', q: 'Compared with before this treatment, overall I am…', opts: ['Much worse', 'Worse', 'No change', 'Better', 'Much better'] }
+];
+const SAFETY_OPTS = ['Not at all', 'Sometimes', 'Often'];
+function reflectLabel(key, v) {
+  if (key === 'safety') return (v === 0 || v === 1 || v === 2) ? SAFETY_OPTS[v] : '–';
+  const q = REFLECT.find(r => r.key === key); if (!q || !(v >= 1 && v <= 5)) return '–';
+  return q.opts[v - 1];
+}
+function visibleCards() { return CARDS.filter(c => c.id !== 'intimacy' || intimacyOn()); }
+
+/* ======================= RENDER: SHELL ======================= */
+function pillHTML() {
+  if (S.demo) return '<button type="button" class="pill demo" data-act="pill" data-fid="pill"><span class="dotc"></span>Demo · nothing saved</button>';
+  if (WEB) return isFileSaved()
+    ? '<button type="button" class="pill ok" data-act="pill" data-fid="pill" title="Your entries are on this device and in your last backup"><span class="dotc"></span>Backed up ✓</button>'
+    : '<button type="button" class="pill pending" data-act="pill" data-fid="pill" title="Tap to back up"><span class="dotc"></span>On this device · back up</button>';
+  if (isFileSaved()) return '<button type="button" class="pill ok" data-act="pill" data-fid="pill" title="Your entries are inside the file"><span class="dotc"></span>Saved to file ✓</button>';
+  return '<button type="button" class="pill pending" data-act="pill" data-fid="pill" title="Tap to save into the file"><span class="dotc"></span>Saved in this browser · not yet in file</button>';
+}
+function updatePill() {
+  const el = $('#app .pill'); if (!el) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = pillHTML();
+  const had = document.activeElement === el;
+  el.replaceWith(tmp.firstChild);
+  if (had) { const n = $('#app .pill'); if (n) n.focus(); }
+}
+function bannersHTML() {
+  let h = '';
+  if (S.demo) h += '<div class="banner demo" role="status">Demo — sample data, nothing is saved</div>';
+  if (!S.demo && !S.storageOK) h += '<div class="banner warn" role="alert">This browser can’t remember entries between visits — use Save to file after each check-in.</div>';
+  if (S.embeddedWarning && !S.dismissedWarning) h += '<div class="banner warn" role="status"><span>The data stored inside this file couldn’t be read, so it was ignored. Entries saved in this browser are still shown.</span><button type="button" data-act="dismissWarn">OK</button></div>';
+  return h;
+}
+function headerHTML() {
+  return '<header class="topbar"><div class="wrap"><h1>Daily Check-in</h1><span class="spacer"></span>' + pillHTML() +
+    '<button type="button" class="iconbtn" data-act="help" data-fid="help" aria-label="How this works">?</button></div></header>';
+}
+function tabsHTML() {
+  const tabs = [['today', 'Today'], ['trends', 'Trends'], ['weekly', 'Weekly'], ['report', 'Report'], ['settings', 'Settings']];
+  return '<nav class="tabbar" aria-label="Sections"><div class="wrap">' + tabs.map(t =>
+    '<button type="button" class="tab" data-act="tab" data-v="' + t[0] + '" data-fid="tab-' + t[0] + '"' + (S.tab === t[0] && !inFlow() ? ' aria-current="page"' : '') + '>' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>').join('') +
+    '</div></nav>';
+}
+function inFlow() { return !!S.view && (S.view.type === 'checkin' || S.view.type === 'done' || S.view.type === 'reflect'); }
+function needsWelcome() { return !S.demo && !startDate(); }
+
+function render() {
+  const app = $('#app'); if (!app) return;
+  const ae = document.activeElement;
+  const fid = ae && app.contains(ae) && ae.getAttribute ? ae.getAttribute('data-fid') : null;
+  let main, cls = '', tabs = true, footer = '';
+  if (needsWelcome()) { main = welcomeHTML(); tabs = false; }
+  else if (S.view && S.view.type === 'checkin') { const r = checkinHTML(); main = r.main; footer = r.footer; cls = 'flow'; tabs = false; }
+  else if (S.view && S.view.type === 'done') { main = doneHTML(); }
+  else if (S.view && S.view.type === 'reflect') { const r = reflectHTML(); main = r.main; footer = r.footer; cls = 'flow'; tabs = false; }
+  else if (S.tab === 'today') main = todayHTML();
+  else if (S.tab === 'trends') main = trendsHTML();
+  else if (S.tab === 'weekly') main = (S.view && S.view.type === 'week') ? weekDetailHTML(S.view.week) : weeklyHTML();
+  else if (S.tab === 'report') main = reportTabHTML();
+  else main = settingsHTML();
+  app.innerHTML = bannersHTML() + headerHTML() + '<main id="main" class="wrap ' + cls + '">' + main + '</main>' + footer + (tabs ? tabsHTML() : '');
+  S.anim = '';
+  if (fid) {
+    const el = app.querySelector('[data-fid="' + (window.CSS && CSS.escape ? CSS.escape(fid) : fid) + '"]');
+    if (el) el.focus({ preventScroll: true });
+  }
+}
+
+/* ======================= WELCOME ======================= */
+function welcomeHTML() {
+  if (!S.welcomeMeds) S.welcomeMeds = [{ name: '', dose: '', note: '' }, { name: '', dose: '', note: '' }];
+  const t = today();
+  return '<div class="card"><p class="kicker" style="color:var(--teal)">Welcome</p><h2>Let’s set up your tracker</h2>' +
+    '<p class="muted">One minute, once. Each day after that is a quick tap-through check-in (about 3 minutes). Everything stays on your device and inside this file.</p>' +
+    '<label class="field" style="margin-top:14px"><span>Your name <span class="muted small">(optional, shown on the report)</span></span><input class="inp" id="w-name" autocomplete="name" maxlength="60"></label>' +
+    '<label class="field"><span>Tracking starts on</span><input class="inp" type="date" id="w-start" value="' + t + '" max="' + t + '"></label>' +
+    '<p style="font-weight:600;margin:4px 0 8px">Current medication <span class="muted small">(the starting reference — edit if needed)</span></p>' +
+    S.welcomeMeds.map((m, i) => '<div class="two" style="margin-bottom:10px"><label><span class="vh">Medication ' + (i + 1) + ' name</span><input class="inp" id="w-med-' + i + '" value="' + esc(m.name) + '" aria-label="Medication ' + (i + 1) + ' name"></label>' +
+      '<label><span class="vh">Medication ' + (i + 1) + ' dose</span><input class="inp" id="w-dose-' + i + '" value="' + esc(m.dose) + '" aria-label="Medication ' + (i + 1) + ' dose"></label></div>').join('') +
+    '<p class="muted small">Leave a name empty to skip it. You can add or change medications any time in Settings.</p>' +
+    '<button type="button" class="btn primary big" data-act="welcomeStart" style="margin-top:10px">Start tracking</button>' +
+    '<p class="center" style="margin-top:10px"><button type="button" class="linkbtn" data-act="help">How does saving work?</button> · <button type="button" class="linkbtn" data-act="mergePick">Already have tracker data? Merge a copy</button></p>' +
+    '<input type="file" id="merge-file" class="vh" accept=".html,.htm,.json,text/html,application/json" data-in="mergeFile" tabindex="-1" aria-hidden="true"></div>';
+}
+
+/* ======================= TODAY ======================= */
+function targetDay() { const n = new Date(); const t = Logic.targetDate(n); return S.useToday ? Logic.ymd(n) : t; }
+function afterMidnight() { return new Date().getHours() < 4; }
+function stepCount() { return visibleCards().length; }
+function daySummary(d) {
+  return { adhd: d ? Logic.domainScore(d, Logic.ADHD) : null, mood: d ? Logic.domainScore(d, Logic.MOOD) : null, energy: d ? Logic.domainScore(d, Logic.ENERGY) : null };
+}
+function reflectionDue() {
+  const s = startDate(); if (!s) return null;
+  const cw = currentWeek();
+  const daysIn = Logic.daysBetween(Logic.weekRange(cw, s).from, today()) + 1;
+  const cands = [];
+  if (daysIn >= 6) cands.push(cw);
+  if (cw - 1 >= 1) cands.push(cw - 1);
+  for (const w of cands) { const r = getWeekRec(w); if (!r || !r.completed) return w; }
+  return null;
+}
+function todayHTML() {
+  const td = targetDay();
+  const d = getDay(td);
+  const st = Logic.dayStatus(d);
+  const s = startDate();
+  const wk = Logic.weekOf(td, s);
+  let h = '';
+  if (afterMidnight()) {
+    h += '<div class="card"><p class="small">' + (S.useToday
+      ? 'It’s after midnight. You’re filling in <b>today, ' + esc(Logic.fmtLong(td)) + '</b>.'
+      : 'It’s after midnight, so this check-in is for <b>yesterday, ' + esc(Logic.fmtLong(td)) + '</b>.') +
+      ' <button type="button" class="linkbtn" data-act="toggleToday">' + (S.useToday ? 'Switch to yesterday' : 'Switch to today') + '</button></p></div>';
+  }
+  const steps = stepCount();
+  h += '<section class="card hero" aria-labelledby="hero-h"><p class="kicker" style="color:var(--teal)">' + esc(Logic.fmtLong(td)) + (wk >= 1 ? ' · Week ' + wk : '') + '</p>';
+  if (st === 'done') {
+    const m = daySummary(d);
+    h += '<h2 id="hero-h">Today’s check-in is done</h2><p class="muted">Nice — that’s all for today.</p>' +
+      '<div class="mini"><div class="stat"><span class="small muted">Focus</span><b>' + f1(m.adhd) + '</b></div><div class="stat"><span class="small muted">Mood</span><b>' + f1(m.mood) + '</b></div><div class="stat"><span class="small muted">Energy</span><b>' + f1(m.energy) + '</b></div></div>' +
+      '<button type="button" class="btn soft block" data-act="openDay" data-v="' + td + '" data-fid="hero">Edit today’s answers</button>';
+  } else if (st === 'partial') {
+    const step = Math.min(steps, Math.max(1, d.lastStep || 1));
+    h += '<h2 id="hero-h">Pick up where you left off</h2><p class="muted">Your answers so far are saved.</p>' +
+      '<button type="button" class="btn primary big" data-act="openDay" data-v="' + td + '" data-fid="hero">Continue <span class="sub">(step ' + step + ' of ' + steps + ')</span></button>';
+  } else {
+    h += '<h2 id="hero-h">Ready when you are</h2><p class="muted">Tap through ' + steps + ' quick cards. Skip anything you like.</p>' +
+      '<button type="button" class="btn primary big" data-act="openDay" data-v="' + td + '" data-fid="hero">Start today’s check-in <span class="sub">· about 3 min</span></button>';
+  }
+  h += '</section>';
+
+  const due = reflectionDue();
+  if (due) {
+    h += '<section class="card tint d-amber"><p class="kicker">Weekly reflection</p><h3>Weekly reflection for Week ' + due + ' · 2 min</h3>' +
+      '<p class="muted small">Six quick taps about the week as a whole — the part your doctor reads first.</p>' +
+      '<button type="button" class="btn primary block" data-act="openReflect" data-v="' + due + '" data-fid="due">Reflect on Week ' + due + '</button></section>';
+  }
+
+  /* last 14 days */
+  const end = today();
+  const days = Logic.datesBetween(Logic.addDays(end, -13), end);
+  h += '<section class="card" aria-labelledby="days-h"><h3 id="days-h">Last 14 days</h3><p class="muted small">Tap any day to fill it in or change it.</p><div class="daygrid">' +
+    days.map(dt => {
+      const ds = Logic.dayStatus(getDay(dt));
+      const label = Logic.fmtLong(dt) + ': ' + (ds === 'done' ? 'done' : ds === 'partial' ? 'partly done' : 'not filled in');
+      return '<button type="button" class="dayc ' + ds + (dt === td ? ' target' : '') + '" data-act="openDay" data-v="' + dt + '" data-fid="day-' + dt + '" aria-label="' + esc(label) + '"><span>' + Logic.fmtWeekday(dt).charAt(0) + '</span><span class="dd"></span><span>' + Number(dt.slice(8)) + '</span></button>';
+    }).join('') + '</div><div class="legend"><span><i class="f"></i>Done</span><span><i class="h"></i>Partly</span><span><i class="e"></i>Open</span></div></section>';
+
+  /* encouragement, never negative */
+  const cw = currentWeek();
+  const r = Logic.weekRange(cw, s);
+  let n = 0; Logic.datesBetween(r.from, r.to).forEach(dt => { const x = getDay(dt); if (x && x.completed) n++; });
+  const streak = Logic.currentStreak(S.data, end);
+  h += '<section class="card"><div class="statline"><div class="stat"><span class="small muted">This week (Week ' + cw + ')</span><b>' + n + ' check-in' + (n === 1 ? '' : 's') + '</b></div>' +
+    '<div class="stat"><span class="small muted">Current streak</span><b>' + streak + ' day' + (streak === 1 ? '' : 's') + '</b></div></div>' +
+    '<p class="muted small" style="margin-top:10px">Tip: a daily phone alarm (e.g. 9 pm) is the easiest reminder — this file can’t send notifications.</p></section>';
+  return h;
+}
+
+/* ======================= CHECK-IN FLOW ======================= */
+function ratingHTML(field, value, opts) {
+  opts = opts || {};
+  const item = RATINGS[field];
+  const words = item.words;
+  const lbl = opts.label || item.label;
+  const btns = [1, 2, 3, 4, 5].map(i => '<button type="button" class="rbtn ans" role="radio" aria-checked="' + (value === i) + '" aria-label="' + i + ' – ' + esc(words[i - 1]) + '" data-act="rate" data-f="' + field + '" data-v="' + i + '" data-fid="r-' + field + '-' + i + '">' + i + '</button>').join('');
+  return '<div class="q" data-group="' + field + '" data-answered="' + (value ? '1' : '0') + '"><div class="qhead"><span class="qlabel" id="lbl-' + field + '">' + esc(lbl) + '</span><span class="qword" aria-live="polite">' + (value ? esc(words[value - 1]) : '') + '</span></div>' +
+    '<div class="rate-row" role="radiogroup" aria-labelledby="lbl-' + field + '">' + btns + '</div>' +
+    (opts.noAnchors ? '' : '<div class="anchors" aria-hidden="true"><span>1 · ' + esc(words[0]) + '</span><span>5 · ' + esc(words[4]) + '</span></div>') + '</div>';
+}
+/* single-select chips (radio semantics) */
+function pickHTML(field, options, value, label, extraAct) {
+  return '<div class="q"><div class="qhead"><span class="qlabel" id="lbl-' + field + '">' + esc(label) + '</span></div><div class="chips" role="radiogroup" aria-labelledby="lbl-' + field + '">' +
+    options.map(o => '<button type="button" class="chip ans" role="radio" aria-checked="' + (value === o.v) + '" data-act="' + (extraAct || 'pick') + '" data-f="' + field + '" data-v="' + esc(String(o.v)) + '" data-fid="p-' + field + '-' + esc(String(o.v)) + '">' + esc(o.l) + '</button>').join('') +
+    '</div></div>';
+}
+function cardAnswered(card, d) {
+  d = d || {};
+  const has = k => Logic.num(d[k]) !== null;
+  if (card.id === 'meds') { const meds = Logic.activeMeds(S.data, S.view.date); return meds.every(m => d.medsTaken && typeof d.medsTaken[m.key] === 'boolean'); }
+  if (card.items) return card.items.every(has);
+  if (card.id === 'body') return Logic.ENERGY.every(has) && has('sleepHours') && has('sleepQuality') && has('appetite');
+  if (card.id === 'intimacy') return has('libido') && (has('erection') || !!d.erectionNA);
+  if (card.id === 'effects') return !!d.benefit && has('crash') && (!!d.sideEffectsNone || (d.sideEffects && Object.keys(d.sideEffects).length > 0));
+  return true;
+}
+function lastMedTime(key, before) {
+  const days = Object.values(S.data.days).filter(x => !x.deleted && x.date < before && x.medTimes && x.medTimes[key]).sort((a, b) => a.date < b.date ? 1 : -1);
+  return days.length ? days[0].medTimes[key] : '';
+}
+function cardBodyHTML(card, d, date) {
+  d = d || {};
+  if (card.id === 'meds') {
+    const meds = Logic.activeMeds(S.data, date);
+    if (!meds.length) return '<p class="muted">No medications are set up for this date. You can add them in Settings → Medications.</p>';
+    return meds.map(m => {
+      const v = d.medsTaken ? d.medsTaken[m.key] : undefined;
+      const lid = 'lbl-med-' + m.key.replace(/[^a-z0-9]/g, '');
+      let x = '<div class="q"><div class="qhead"><span class="qlabel" id="' + lid + '">Took ' + esc(m.name) + (m.dose ? ' ' + esc(m.dose) : '') + '?</span></div>' +
+        '<div class="yn" role="radiogroup" aria-labelledby="' + lid + '">' +
+        '<button type="button" class="chip ans wide" role="radio" aria-checked="' + (v === true) + '" data-act="med" data-k="' + esc(m.key) + '" data-v="yes" data-fid="med-' + esc(m.key) + '-y">Yes</button>' +
+        '<button type="button" class="chip ans wide" role="radio" aria-checked="' + (v === false) + '" data-act="med" data-k="' + esc(m.key) + '" data-v="no" data-fid="med-' + esc(m.key) + '-n">No</button></div>';
+      if (v === true && Logic.isStimulant(m.name)) {
+        const t = (d.medTimes && d.medTimes[m.key]) || '';
+        x += '<label class="field" style="margin-top:10px"><span class="small">Time taken <span class="muted">(optional)</span></span><input class="inp" type="time" value="' + esc(t) + '" data-in="medTime" data-k="' + esc(m.key) + '" style="max-width:180px"></label>';
+      }
+      return x + '</div>';
+    }).join('');
+  }
+  if (card.items) return card.items.map(f => ratingHTML(f, d[f])).join('');
+  if (card.id === 'body') {
+    return '<div class="q compact"><div class="qhead"><span class="qlabel">Energy: morning / afternoon / evening</span></div>' +
+      Logic.ENERGY.map(f => '<div class="erow" data-group="' + f + '" data-answered="' + (d[f] ? '1' : '0') + '"><span class="qlabel" id="lbl-' + f + '">' + RATINGS[f].label + '</span><div class="rate-row" role="radiogroup" aria-labelledby="lbl-' + f + '">' +
+        [1, 2, 3, 4, 5].map(i => '<button type="button" class="rbtn ans" role="radio" aria-checked="' + (d[f] === i) + '" aria-label="' + RATINGS[f].label + ' ' + i + ' – ' + ENERGY_WORDS[i - 1] + '" data-act="rate" data-f="' + f + '" data-v="' + i + '" data-fid="r-' + f + '-' + i + '">' + i + '</button>').join('') +
+        '</div></div>').join('') +
+      '<div class="anchors" aria-hidden="true" style="margin-left:94px"><span>1 · Drained</span><span>5 · Energised</span></div></div>' +
+      pickHTML('sleepHours', SLEEP_H.map(o => ({ v: o.v, l: o.l })), d.sleepHours, 'Sleep last night (hours)') +
+      ratingHTML('sleepQuality', d.sleepQuality) +
+      pickHTML('appetite', APPETITE.map((l, i) => ({ v: i + 1, l: l })), d.appetite, 'Appetite compared with usual');
+  }
+  if (card.id === 'intimacy') {
+    return ratingHTML('libido', d.libido) + ratingHTML('erection', d.erection) +
+      '<div class="chips" style="margin-top:-6px"><button type="button" class="chip ans" aria-pressed="' + (!!d.erectionNA) + '" data-act="erectNA" data-fid="erectNA">Not applicable today</button></div>';
+  }
+  if (card.id === 'effects') {
+    const se = d.sideEffects || {};
+    let x = pickHTML('benefit', Logic.BENEFIT.map(b => ({ v: b.code, l: b.label })), d.benefit, 'How long did the focus benefit last?') +
+      pickHTML('crash', CRASH.map((l, i) => ({ v: i, l: l })), d.crash, 'Wearing-off crash?') +
+      '<div class="q"><div class="qhead"><span class="qlabel" id="lbl-se">Side effects</span><span class="qword small muted">tap again for stronger</span></div>' +
+      '<div class="chips" role="group" aria-labelledby="lbl-se"><button type="button" class="chip ans wide" aria-pressed="' + (!!d.sideEffectsNone) + '" data-act="seNone" data-fid="seNone">None today</button>' +
+      Logic.SIDE_EFFECTS.map(n => {
+        const lv = Logic.num(se[n]) || 0;
+        return '<button type="button" class="chip ans' + (lv ? ' sev' + lv : '') + '" aria-pressed="' + (lv > 0) + '" aria-label="' + esc(n) + ': ' + (lv ? Logic.SEVERITY[lv] : 'not present') + '" data-act="se" data-n="' + esc(n) + '" data-fid="se-' + esc(n) + '">' + esc(n) + (lv ? ' <span class="lvl">' + Logic.SEVERITY[lv] + '</span>' : '') + '</button>';
+      }).join('') + '</div>';
+    if (se.Other) x += '<label class="field" style="margin-top:10px"><span class="small">Other side effect — what was it?</span><input class="inp" maxlength="80" value="' + esc(d.sideEffectOther || '') + '" data-in="dayText" data-f="sideEffectOther"></label>';
+    return x + '</div>';
+  }
+  if (card.id === 'vitals') {
+    const num = (f, label, ph) => '<label class="field"><span class="small">' + label + '</span><input class="inp" type="number" inputmode="numeric" pattern="[0-9]*" placeholder="' + ph + '" value="' + (Logic.num(d[f]) !== null ? d[f] : '') + '" data-in="vital" data-f="' + f + '"><span class="hint" id="hint-' + f + '" aria-live="polite"></span></label>';
+    return '<p style="font-weight:650;margin:0 0 8px">Blood pressure & resting heart rate</p><div class="three">' + num('bpSys', 'Systolic', 'e.g. 120') + num('bpDia', 'Diastolic', 'e.g. 80') + num('hr', 'Heart rate', 'e.g. 70') + '</div>' +
+      '<div class="q"><div class="qhead"><span class="qlabel" id="lbl-tags">Anything unusual today?</span></div><div class="chips" role="group" aria-labelledby="lbl-tags">' +
+      Logic.TAGS.map(t => '<button type="button" class="chip ans" aria-pressed="' + (Array.isArray(d.tags) && d.tags.indexOf(t) >= 0) + '" data-act="tag" data-n="' + esc(t) + '" data-fid="tag-' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div></div>' +
+      '<label class="field"><span>Note <span class="muted small">(optional, max 500 characters)</span></span><textarea class="inp" maxlength="500" data-in="dayText" data-f="note" placeholder="Anything worth remembering?">' + esc(d.note || '') + '</textarea></label>';
+  }
+  return '';
+}
+function checkinHTML() {
+  const v = S.view; const cards = visibleCards();
+  if (v.step > cards.length) v.step = cards.length;
+  const card = cards[v.step - 1];
+  const d = getDay(v.date);
+  const answered = cardAnswered(card, d);
+  const isLast = v.step === cards.length;
+  const pct = Math.round(v.step / cards.length * 100);
+  const isToday = v.date === today();
+  const main = '<div class="' + card.dom + '"><div class="flowhead"><button type="button" class="btn ghost" data-act="ciClose" data-fid="ciClose" aria-label="Close check-in">✕ Close</button><span class="spacer"></span><span class="small muted">' + (isToday ? 'Today' : esc(Logic.fmtLong(v.date))) + ' · step ' + v.step + ' of ' + cards.length + '</span></div>' +
+    '<div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="' + cards.length + '" aria-valuenow="' + v.step + '" aria-label="Check-in progress"><span style="width:' + pct + '%"></span></div>' +
+    '<section class="card flowcard ' + (S.anim ? 'anim-' + S.anim : '') + '" aria-labelledby="card-h"><p class="kicker">' + esc(card.title) + (card.id === 'vitals' ? '<span class="optional-tag">Optional</span>' : '') + '</p>' +
+    '<h2 class="lead" id="card-h">' + esc(card.lead) + '</h2>' + cardBodyHTML(card, d, v.date) + '</section>' +
+    '<p class="muted small center">Answers save as you tap. Keys: 1–5 answer, Enter = next, Esc = close.</p></div>';
+  let nextLabel = isLast ? 'Finish' : 'Next';
+  if (card.id === 'vitals' && !(d && (d.bpSys || d.bpDia || d.hr || (d.tags && d.tags.length) || d.note))) nextLabel = isLast ? 'Skip & finish' : 'Skip';
+  const footer = '<div class="flownav ' + card.dom + '"><div class="wrap">' +
+    '<button type="button" class="btn soft" data-act="ciBack" data-fid="ciBack"' + (v.step === 1 ? ' disabled' : '') + '>Back</button>' +
+    '<button type="button" class="btn next ' + (answered || isLast ? 'primary' : 'soft') + '" data-act="ciNext" data-fid="ciNext">' + nextLabel + '</button></div></div>';
+  return { main: main, footer: footer };
+}
+function openDay(date) {
+  if (date > today()) return;
+  const s = startDate();
+  if (s && date < s) {
+    openOverlay({ type: 'confirm', title: 'Move the start date earlier?',
+      body: Logic.fmtLong(date) + ' is before your tracking start (' + Logic.fmtDate(s) + '). To include it, the start date moves to ' + Logic.fmtDate(date) + ' and week numbers shift to match.',
+      yes: 'Move start date', no: 'Cancel',
+      onYes: () => { setStartDate(date); persist(); startCheckin(date); } });
+    return;
+  }
+  startCheckin(date);
+}
+function startCheckin(date) {
+  const d = getDay(date);
+  const st = Logic.dayStatus(d);
+  const step = st === 'partial' ? Math.min(stepCount(), Math.max(1, d.lastStep || 1)) : 1;
+  S.view = { type: 'checkin', date: date, step: step }; S.anim = 'fwd';
+  render(); window.scrollTo(0, 0);
+}
+function setStep(step, dirn) {
+  const v = S.view; v.step = step; S.anim = dirn;
+  const d = getDay(v.date);
+  if (d) { d.lastStep = step; saveLocal(); }
+  render(); window.scrollTo(0, 0);
+}
+function finishCheckin() {
+  const date = S.view.date;
+  updateDay(date, d => { d.completed = true; delete d.lastStep; });
+  S.view = { type: 'done', date: date };
+  render(); window.scrollTo(0, 0);
+  afterCompletionSave();
+}
+function doneHTML() {
+  const date = S.view.date;
+  const d = getDay(date);
+  const m = daySummary(d);
+  const wk = Logic.weekOf(date, startDate());
+  const ws = Logic.weekStats(S.data, Math.max(1, wk));
+  const chip = (lab, v, w) => '<div class="stat"><span class="small muted">' + lab + '</span><b>' + f1(v) + '</b><span class="small muted">week avg ' + f1(w) + '</span></div>';
+  const streak = Logic.currentStreak(S.data, today());
+  const showSave = !S.demo && !(autoSaving() && isFileSaved());
+  return '<section class="card done-wrap" aria-live="polite"><div class="donecheck" aria-hidden="true"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="37"/><path d="M26 43l11 11 21-23"/></svg><div class="burst"><span></span><span></span><span></span><span></span><span></span></div></div>' +
+    '<h2>Done — thank you!</h2><p class="muted">' + esc(Logic.fmtLong(date)) + ' is saved' + (S.demo ? ' (demo, in memory only)' : '') + '.</p>' +
+    '<div class="mini">' + chip('Focus', m.adhd, ws && ws.adhd) + chip('Mood', m.mood, ws && ws.moodDomain) + chip('Energy', m.energy, ws && ws.energy) + '</div>' +
+    '<p><b>' + streak + '</b> day' + (streak === 1 ? '' : 's') + ' in a row.</p>' +
+    (WEB ? (!S.demo && backupDue() ? '<button type="button" class="btn soft block" data-act="backup" data-fid="doneSave" style="margin-bottom:10px">Back up now</button><p class="muted small">It’s been a while since your last backup — share a copy to your cloud folder (10 seconds).</p>' : '') :
+    showSave ? '<button type="button" class="btn soft block" data-act="saveFile" data-fid="doneSave" style="margin-bottom:10px">Save to file</button><p class="muted small">Keeps today inside the tracker file for your other devices.</p>' : (autoSaving() ? '<p class="muted small">Saved into your tracker file automatically.</p>' : '')) +
+    '<button type="button" class="btn primary block" data-act="goToday" data-fid="doneBack" style="margin-top:8px">Back to Today</button></section>';
+}
+
+/* ======================= WEEKLY ======================= */
+function deltaHTML(d, mode) {
+  if (d === null || d === undefined || !isFinite(d)) return '<span class="delta neu">–</span>';
+  const r = Math.round(d * 10) / 10;
+  if (Math.abs(r) < 0.1) return '<span class="delta flat" title="No change">– 0.0</span>';
+  const sym = r > 0 ? '▲' : '▼';
+  let cls = 'neu';
+  if (mode === 'up') cls = Math.abs(d) >= Logic.THRESHOLD - 1e-9 ? (r > 0 ? 'good' : 'bad') : 'flat';
+  if (mode === 'down') cls = Math.abs(d) >= Logic.THRESHOLD - 1e-9 ? (r < 0 ? 'good' : 'bad') : 'flat';
+  return '<span class="delta ' + cls + '">' + sym + ' ' + Logic.sgn(d) + '</span>';
+}
+function diff(a, b) { return (Logic.num(a) === null || Logic.num(b) === null) ? null : a - b; }
+function weekLabel(w) { const r = Logic.weekRange(w, startDate()); return Logic.fmtRange(r.from, r.to); }
+function weeklyHTML() {
+  const cw = currentWeek();
+  let h = '<h2 style="margin:4px 0 4px">Weekly summaries</h2><p class="muted small" style="margin-bottom:12px">Week 1 is your baseline — later weeks are compared with it. ▲/▼ show change vs the previous week.</p>';
+  for (let w = cw; w >= 1; w--) {
+    const s = Logic.weekStats(S.data, w);
+    const p = w > 1 ? Logic.weekStats(S.data, w - 1) : null;
+    const rec = getWeekRec(w);
+    const mini = (lab, k) => '<div><span class="muted">' + lab + '</span><b>' + f1(s[k]) + '</b>' + (p ? deltaHTML(diff(s[k], p[k]), 'up') : '') + '</div>';
+    h += '<section class="card"><div class="wk-head"><h3>Week ' + w + (w === cw ? ' <span class="badge">this week</span>' : '') + (w === 1 ? ' <span class="badge base">baseline</span>' : '') + '</h3><span class="small muted">' + esc(weekLabel(w)) + '</span></div>' +
+      '<p class="small muted">' + s.n + ' of 7 days logged</p>' +
+      (s.n ? '<div class="minis">' + mini('ADHD', 'adhd') + mini('Mood', 'moodDomain') + mini('Energy', 'energy') + '</div>' : '<p class="muted small">No check-ins yet this week.</p>') +
+      '<div class="row wrapit"><button type="button" class="btn soft" data-act="openWeek" data-v="' + w + '" data-fid="ow-' + w + '">Open week</button><span class="spacer"></span>' +
+      (rec && rec.completed ? '<span class="badge okb">Reflection done ✓</span><button type="button" class="linkbtn" data-act="openReflect" data-v="' + w + '" data-fid="rf-' + w + '">Edit</button>'
+        : '<button type="button" class="btn ' + (w < cw ? 'primary' : 'soft') + '" data-act="openReflect" data-v="' + w + '" data-fid="rf-' + w + '">Reflect · 2 min</button>') +
+      '</div></section>';
+  }
+  return h;
+}
+const DOMAIN_ROWS = [
+  { label: 'ADHD', sub: 'focus · action · organising · finishing', key: 'adhd', mode: 'up' },
+  { label: 'Mood', sub: 'mood · joy · interest · connection', key: 'moodDomain', mode: 'up' },
+  { label: 'Energy', sub: 'morning · afternoon · evening', key: 'energy', mode: 'up' },
+  { label: 'Sleep hours', key: 'sleepHours', mode: 'neu' },
+  { label: 'Sleep quality', key: 'sleepQuality', mode: 'up' },
+  { label: 'Appetite', sub: '3 = usual', key: 'appetite', mode: 'neu' },
+  { label: 'Sexual desire', key: 'libido', mode: 'up', intimacy: true },
+  { label: 'Erections', key: 'erection', mode: 'up', intimacy: true }
+];
+function fiveHTML(items) {
+  const mark = { good: '▲', bad: '▼', warn: '!', flat: '–', base: '◆', na: '·' };
+  return items.map(q => '<div class="qi ' + q.tone + '"><div class="qt">' + esc(q.title) + '</div><div class="qv"><span class="tonemark" aria-hidden="true">' + (mark[q.tone] || '') + '</span>' + esc(q.verdict) + '</div>' + (q.detail ? '<div class="qd">' + esc(q.detail) + '</div>' : '') + '</div>').join('');
+}
+function adherenceRows(adh) {
+  const keys = Object.keys(adh);
+  if (!keys.length) return '<p class="muted small">No medication answers yet.</p>';
+  return '<table class="kv"><tbody>' + keys.map(k => { const a = adh[k]; return '<tr><th>' + esc(a.name) + (a.dose ? ' ' + esc(a.dose) : '') + '</th><td class="n">' + (a.answered ? a.taken + ' of ' + a.answered + ' days (' + Math.round(a.taken / a.answered * 100) + '%)' : 'not answered') + '</td></tr>'; }).join('') + '</tbody></table>';
+}
+function sideEffectTable(se, extraCol) {
+  const names = Object.keys(se).sort((a, b) => se[b].days - se[a].days || a.localeCompare(b));
+  if (!names.length) return '<p class="muted small">No side effects reported.</p>';
+  return '<table class="kv"><thead><tr><th>Side effect</th><th class="n">Days</th><th class="n">Worst</th>' + (extraCol ? '<th class="n">' + esc(extraCol.title) + '</th>' : '') + '</tr></thead><tbody>' +
+    names.map(n => '<tr><td>' + esc(n) + '</td><td class="n">' + se[n].days + '</td><td class="n">' + Logic.SEVERITY[se[n].worst] + '</td>' + (extraCol ? '<td class="n">' + esc(extraCol.fn(n)) + '</td>' : '') + '</tr>').join('') + '</tbody></table>';
+}
+function vitalsText(s) {
+  const rows = [];
+  if (s.sys && s.dia) rows.push(['Blood pressure', Math.round(s.sys.mean) + '/' + Math.round(s.dia.mean) + ' mean · range ' + s.sys.min + '–' + s.sys.max + ' / ' + s.dia.min + '–' + s.dia.max + ' (' + s.sys.n + ' readings)']);
+  else if (s.sys) rows.push(['Systolic', Math.round(s.sys.mean) + ' mean · range ' + s.sys.min + '–' + s.sys.max]);
+  if (s.hrStats) rows.push(['Resting heart rate', Math.round(s.hrStats.mean) + ' mean · range ' + s.hrStats.min + '–' + s.hrStats.max + ' (' + s.hrStats.n + ' readings)']);
+  return rows;
+}
+function weekDetailHTML(w) {
+  const s = Logic.weekStats(S.data, w);
+  const p = w > 1 ? Logic.weekStats(S.data, w - 1) : null;
+  const w1 = Logic.weekStats(S.data, 1);
+  const base = Logic.baselineWeek(S.data, Math.max(w, 1));
+  const rec = getWeekRec(w);
+  let h = '<div class="row" style="margin-bottom:8px"><button type="button" class="btn ghost" data-act="backWeeks" data-fid="backWeeks">‹ All weeks</button></div>';
+  h += '<section class="card"><div class="wk-head"><h2>Week ' + w + (w === 1 ? ' <span class="badge base">baseline</span>' : '') + '</h2><span class="small muted">' + esc(weekLabel(w)) + '</span></div>' +
+    '<p><b>' + s.n + '</b> of 7 days logged</p><h3 style="margin-top:12px">Medication taken</h3>' + adherenceRows(s.adherence) + '</section>';
+  /* domains */
+  h += '<section class="card"><h3>Averages (1–5 scale)</h3><table class="kv"><thead><tr><th>Domain</th><th class="n">This week</th><th class="n">vs prev</th><th class="n">vs Week 1</th></tr></thead><tbody>' +
+    DOMAIN_ROWS.filter(r => !r.intimacy || intimacyOn()).map(r => {
+      let extra = '';
+      if (r.key === 'appetite' && s.appetiteN) extra = '<div class="small muted">' + s.appetiteLow + ' day(s) less than usual · ' + s.appetiteHigh + ' more</div>';
+      if (r.key === 'erection' && s.erectionNA) extra = '<div class="small muted">not applicable on ' + s.erectionNA + ' day(s)</div>';
+      return '<tr><th>' + esc(r.label) + (r.sub ? '<div class="small muted" style="font-weight:400">' + esc(r.sub) + '</div>' : '') + extra + '</th><td class="n">' + f1(s[r.key]) + '</td><td class="n">' + (p ? deltaHTML(diff(s[r.key], p[r.key]), r.mode) : '–') + '</td><td class="n">' + (w > 1 && w1 && w1.n ? deltaHTML(diff(s[r.key], w1[r.key]), r.mode) : '–') + '</td></tr>';
+    }).join('') + '</tbody></table></section>';
+  /* five questions */
+  let five = Logic.fiveQuestions(s, base, p, { baseLabel: base ? 'Week ' + base.week + ' baseline' : 'baseline' });
+  if (!intimacyOn()) five = five.filter(q => q.key !== 'libido');
+  h += '<section class="card"><h3>The five questions</h3><p class="muted small">Computed from your daily answers (change of 0.3 or more counts as a change).</p>' + fiveHTML(five) + '</section>';
+  /* tolerability */
+  const vt = vitalsText(s);
+  h += '<section class="card"><h3>Tolerability</h3>' + sideEffectTable(s.sideEffects) +
+    (s.sideEffectsNoneDays ? '<p class="small muted">“None today” on ' + s.sideEffectsNoneDays + ' day(s).</p>' : '') +
+    (vt.length ? '<table class="kv" style="margin-top:10px"><tbody>' + vt.map(r => '<tr><th>' + r[0] + '</th><td class="n">' + r[1] + '</td></tr>').join('') + '</tbody></table>' : '<p class="small muted">No blood pressure or heart-rate readings this week.</p>') +
+    (s.flagged.length ? '<div class="support"><b>Worth mentioning to your doctor:</b><ul style="margin:6px 0 0;padding-left:20px">' + s.flagged.map(f => '<li>' + esc(Logic.fmtLong(f.date)) + ': ' + esc(f.text) + '</li>').join('') + '</ul></div>' : '') + '</section>';
+  /* reflection */
+  h += '<section class="card tint d-amber"><h3>Weekly reflection</h3>';
+  if (rec && rec.completed) {
+    h += '<table class="kv"><tbody>' + REFLECT.filter(q => !q.intimacy || intimacyOn()).map(q => '<tr><th>' + esc(q.q) + '</th><td>' + esc(reflectLabel(q.key, rec[q.key])) + '</td></tr>').join('') +
+      '<tr><th>Thoughts of life not worth living / self-harm</th><td>' + esc(reflectLabel('safety', rec.safety)) + '</td></tr>' +
+      (Logic.num(rec.weight) !== null ? '<tr><th>Weight</th><td>' + rec.weight + ' ' + esc(settings().weightUnit) + '</td></tr>' : '') +
+      (rec.win ? '<tr><th>Best moment</th><td>' + esc(rec.win) + '</td></tr>' : '') + (rec.hard ? '<tr><th>Hardest part</th><td>' + esc(rec.hard) + '</td></tr>' : '') +
+      (rec.question ? '<tr><th>To ask my doctor</th><td>' + esc(rec.question) + '</td></tr>' : '') + '</tbody></table>' +
+      '<button type="button" class="btn soft" data-act="openReflect" data-v="' + w + '" data-fid="rf-d" style="margin-top:10px">Edit reflection</button>';
+  } else {
+    h += '<p class="muted small">Not done yet — it takes about 2 minutes.</p><button type="button" class="btn primary block" data-act="openReflect" data-v="' + w + '" data-fid="rf-d">Reflect on Week ' + w + '</button>';
+  }
+  h += '</section>';
+  if (s.tagged.length) {
+    h += '<section class="card"><h3>Notes & unusual days</h3><ul class="list">' + s.tagged.map(t => '<li><div><b>' + esc(Logic.fmtLong(t.date)) + '</b>' + (t.tags.length ? ' · ' + esc(t.tags.join(', ')) : '') + (t.note ? '<div class="small">' + esc(t.note) + '</div>' : '') + '</div></li>').join('') + '</ul></section>';
+  }
+  return h;
+}
+
+/* ======================= WEEKLY REFLECTION ======================= */
+function optListHTML(key, opts, value, base) {
+  base = base || 1;
+  return '<div class="chips" role="radiogroup" aria-labelledby="lbl-' + key + '" style="display:grid;gap:8px">' +
+    opts.map((o, i) => '<button type="button" class="chip ans wide" role="radio" aria-checked="' + (value === i + base) + '" data-act="refl" data-k="' + key + '" data-v="' + (i + base) + '" data-fid="rq-' + key + '-' + (i + base) + '" style="justify-content:flex-start;text-align:left">' + esc(o) + '</button>').join('') + '</div>';
+}
+function reflectHTML() {
+  const w = S.view.week; const r = getWeekRec(w) || {};
+  let h = '<div class="d-amber"><div class="flowhead"><button type="button" class="btn ghost" data-act="reflClose" data-fid="reflClose">✕ Close</button><span class="spacer"></span><span class="small muted">Week ' + w + ' · ' + esc(weekLabel(w)) + '</span></div>' +
+    '<section class="card flowcard"><p class="kicker">Weekly reflection</p><h2 class="lead">Looking back at Week ' + w + ' as a whole</h2><p class="muted small" style="margin-top:-8px">Go with your first instinct — there are no wrong answers.</p>';
+  REFLECT.filter(q => !q.intimacy || intimacyOn()).forEach(q => {
+    h += '<div class="q"><div class="qhead"><span class="qlabel" id="lbl-' + q.key + '">' + esc(q.q) + '</span></div>' + optListHTML(q.key, q.opts, r[q.key], 1) + '</div>';
+  });
+  h += '<div class="q"><div class="qhead"><span class="qlabel" id="lbl-safety">Any thoughts that life isn’t worth living, or of harming yourself?</span></div>' + optListHTML('safety', SAFETY_OPTS, r.safety, 0);
+  if (r.safety === 1 || r.safety === 2) {
+    h += '<div class="support" role="note">Thank you for being honest about this. Please tell your doctor about this soon — don’t wait for the next appointment. If you feel you might act on these thoughts, call your local emergency number or a crisis line now (in the US: 988).</div>';
+  }
+  h += '</div><label class="field"><span>Weight <span class="muted small">(optional, ' + esc(settings().weightUnit) + ')</span></span><input class="inp" type="number" inputmode="decimal" step="0.1" min="20" max="400" style="max-width:180px" value="' + (Logic.num(r.weight) !== null ? r.weight : '') + '" data-in="wkNum" data-f="weight"></label>' +
+    '<label class="field"><span>Best moment <span class="muted small">(optional)</span></span><input class="inp" maxlength="200" value="' + esc(r.win || '') + '" data-in="wkText" data-f="win"></label>' +
+    '<label class="field"><span>Hardest part <span class="muted small">(optional)</span></span><input class="inp" maxlength="200" value="' + esc(r.hard || '') + '" data-in="wkText" data-f="hard"></label>' +
+    '<label class="field"><span>Something to ask my doctor <span class="muted small">(optional)</span></span><input class="inp" maxlength="200" value="' + esc(r.question || '') + '" data-in="wkText" data-f="question"></label>' +
+    '</section></div>';
+  const footer = '<div class="flownav d-amber"><div class="wrap"><button type="button" class="btn soft" data-act="reflClose" data-fid="reflClose2">Later</button><button type="button" class="btn next primary" data-act="reflDone" data-fid="reflDone">Done</button></div></div>';
+  return { main: h, footer: footer };
+}
+
+/* ======================= CHARTS ======================= */
+let chartSeq = 0;
+/* viewBox width follows the screen so chart text stays readable on phones */
+function appChartWidth() { const w = Math.min(window.innerWidth || 640, 640); return Math.round(Math.max(330, Math.min(600, w - 70))); }
+function shortMed(name) { const w = String(name).trim().split(/\s+/)[0]; return w.length > 9 ? w.slice(0, 7) + '.' : w; }
+function medMarkers(from, to, toX) {
+  return Logic.liveEvents(S.data).filter(e => e.date > from && e.date <= to)
+    .map(e => ({ x: toX(e.date), label: shortMed(e.name) + ' ' + (e.type === 'stop' ? 'stop' : (e.dose || e.type)) }));
+}
+/* generic line chart. o: {title, summary, xMin, xMax, yMin, yMax, yTicks, series:[{label,cls,dots,line,thin}], markers, xLabels, refLines, maxGap, height} */
+function lineChart(o) {
+  const id = 'ch' + (++chartSeq);
+  const W = o.width || appChartWidth(), H = o.height || 200, L = 34, R = o.labelW || (W < 420 ? 86 : 112), T = (o.markers && o.markers.length) ? 34 : 14, B = 24;
+  const pw = W - L - R, ph = H - T - B;
+  const span = o.xMax - o.xMin;
+  const X = x => L + (span > 0 ? (x - o.xMin) / span * pw : pw / 2);
+  const Y = v => T + ph - (Math.max(o.yMin, Math.min(o.yMax, v)) - o.yMin) / (o.yMax - o.yMin) * ph;
+  const n = v => v.toFixed(1);
+  let g = '';
+  o.yTicks.forEach(t => {
+    g += '<line class="grid" x1="' + L + '" x2="' + (L + pw) + '" y1="' + n(Y(t)) + '" y2="' + n(Y(t)) + '"/>' +
+      '<text class="ax" x="' + (L - 6) + '" y="' + n(Y(t) + 4) + '" text-anchor="end">' + esc(t) + '</text>';
+  });
+  (o.refLines || []).forEach(r => {
+    if (r.y < o.yMin || r.y > o.yMax) return;
+    g += '<line class="ref" x1="' + L + '" x2="' + (L + pw) + '" y1="' + n(Y(r.y)) + '" y2="' + n(Y(r.y)) + '"/><text class="ref-t" x="' + (L + 4) + '" y="' + n(Y(r.y) - 3) + '">' + esc(r.label) + '</text>';
+  });
+  (o.markers || []).forEach((m, i) => {
+    if (m.x < o.xMin || m.x > o.xMax) return;
+    const x = X(m.x);
+    const right = x > L + pw - 70;
+    g += '<line class="mk" x1="' + n(x) + '" x2="' + n(x) + '" y1="' + (T - 4) + '" y2="' + (T + ph) + '"/>' +
+      '<text class="mk-t" x="' + n(right ? x - 3 : x + 3) + '" y="' + (i % 2 ? 24 : 12) + '" text-anchor="' + (right ? 'end' : 'start') + '">' + esc(m.label) + '</text>';
+  });
+  const labels = [];
+  o.series.forEach(s => {
+    if (s.dots) s.dots.forEach(p => { g += '<circle class="dot ' + s.cls + '" cx="' + n(X(p.x)) + '" cy="' + n(Y(p.v)) + '" r="2.8"/>'; });
+    if (s.line && s.line.length) {
+      Logic.splitSegments(s.line, o.maxGap || 3).forEach(seg => {
+        if (seg.length === 1) g += '<circle class="pt ' + s.cls + '" cx="' + n(X(seg[0].x)) + '" cy="' + n(Y(seg[0].v)) + '" r="3.6"/>';
+        else g += '<path class="ln ' + s.cls + (s.thin ? ' thin' : '') + '" d="' + seg.map((p, i) => (i ? 'L' : 'M') + n(X(p.x)) + ' ' + n(Y(p.v))).join(' ') + '"/>';
+      });
+      const last = s.line[s.line.length - 1];
+      labels.push({ y: Y(last.v), text: s.label, cls: s.cls });
+    }
+  });
+  labels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y < labels[i - 1].y + 14) labels[i].y = labels[i - 1].y + 14;
+  for (let i = labels.length - 1; i >= 0; i--) {
+    const maxY = (i === labels.length - 1) ? T + ph : labels[i + 1].y - 14;
+    if (labels[i].y > maxY) labels[i].y = maxY;
+  }
+  labels.forEach(l => { g += '<text class="lbl ' + l.cls + '" x="' + (L + pw + 8) + '" y="' + n(l.y + 4) + '">' + esc(l.text) + '</text>'; });
+  (o.xLabels || []).forEach((xl, i, arr) => {
+    const anchor = xl.mid ? 'middle' : arr.length > 1 && i === 0 ? 'start' : (arr.length > 1 && i === arr.length - 1 ? 'end' : 'middle');
+    g += '<text class="ax" x="' + n(X(xl.x)) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + esc(xl.text) + '</text>';
+  });
+  g += '<line class="base" x1="' + L + '" x2="' + (L + pw) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '"/>';
+  return '<figure class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-labelledby="' + id + '-t ' + id + '-d"><title id="' + id + '-t">' + esc(o.title) + '</title><desc id="' + id + '-d">' + esc(o.summary || '') + '</desc>' + g + '</svg></figure>';
+}
+function summarize(series, what) {
+  return series.map(s => {
+    if (!s.line || !s.line.length) return s.label + ': no data';
+    const a = s.line[0].v, b = s.line[s.line.length - 1].v;
+    return s.label + ': ' + what + ' ' + f1(a) + ' at the start, ' + f1(b) + ' at the end';
+  }).join('; ') + '.';
+}
+function dateXLabels(from, to) {
+  const a = Logic.dayNum(from), b = Logic.dayNum(to);
+  const out = [{ x: a, text: Logic.fmtDay(from) }];
+  if (b - a >= 10) { const m = Math.round((a + b) / 2); out.push({ x: m, text: Logic.fmtDay(Logic.fromDayNum(m)) }); }
+  if (b > a) out.push({ x: b, text: Logic.fmtDay(to) });
+  return out;
+}
+/* daily chart: faint daily dots + bold 7-day rolling mean */
+function dailyChart(title, days, from, to, defs, opts) {
+  opts = opts || {};
+  const series = defs.map(df => {
+    const pts = Logic.dailyPoints(days, df.fn);
+    return { label: df.label, cls: df.cls, thin: df.thin, dots: opts.noDots ? null : pts, line: opts.raw ? pts : Logic.rollingMean(pts, 7) };
+  });
+  return lineChart({
+    title: title, summary: summarize(series, opts.raw ? 'value' : '7-day average'),
+    xMin: Logic.dayNum(from), xMax: Logic.dayNum(to), yMin: opts.yMin || 1, yMax: opts.yMax || 5, yTicks: opts.yTicks || [1, 3, 5],
+    series: series, markers: medMarkers(from, to, Logic.dayNum), xLabels: dateXLabels(from, to), maxGap: 3,
+    refLines: opts.refLines, height: opts.height
+  });
+}
+function effectStrip(days, from, to) {
+  const seen = {};
+  days.forEach(d => { if (d.sideEffects) Object.keys(d.sideEffects).forEach(k => { if (d.sideEffects[k]) seen[k] = (seen[k] || 0) + 1; }); });
+  const names = Logic.SIDE_EFFECTS.filter(n => seen[n]).concat(Object.keys(seen).filter(n => Logic.SIDE_EFFECTS.indexOf(n) < 0));
+  if (!names.length) return '<p class="muted small">No side effects reported in this period.</p>';
+  const id = 'ch' + (++chartSeq);
+  const W = appChartWidth(), L = W < 420 ? 128 : 170, R = 12, T = 8, rowH = 22, H = T + names.length * rowH + 24;
+  const a = Logic.dayNum(from), b = Logic.dayNum(to), span = Math.max(1, b - a), pw = W - L - R;
+  const X = x => L + (x - a) / span * pw;
+  let g = '';
+  names.forEach((nm, i) => {
+    const y = T + i * rowH + rowH / 2;
+    g += '<text class="rowl" x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + esc(nm) + '</text><line class="grid" x1="' + L + '" x2="' + (L + pw) + '" y1="' + y + '" y2="' + y + '"/>';
+    days.forEach(d => {
+      const lv = d.sideEffects && Logic.num(d.sideEffects[nm]);
+      if (!lv) return;
+      g += '<circle class="sev" cx="' + X(Logic.dayNum(d.date)).toFixed(1) + '" cy="' + y + '" r="' + [0, 3, 5.5, 8][lv] + '" opacity="' + [0, 0.5, 0.75, 1][lv] + '"><title>' + esc(Logic.fmtLong(d.date) + ': ' + nm + ' ' + Logic.SEVERITY[lv]) + '</title></circle>';
+    });
+  });
+  dateXLabels(from, to).forEach((xl, i, arr) => {
+    const anchor = arr.length > 1 && i === 0 ? 'start' : (arr.length > 1 && i === arr.length - 1 ? 'end' : 'middle');
+    g += '<text class="ax" x="' + X(xl.x).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + esc(xl.text) + '</text>';
+  });
+  const summary = names.map(nm => nm + ' on ' + seen[nm] + ' day(s)').join('; ') + '. Larger, darker dots mean more severe.';
+  return '<figure class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-labelledby="' + id + '-t ' + id + '-d"><title id="' + id + '-t">Side effects by day</title><desc id="' + id + '-d">' + esc(summary) + '</desc>' + g + '</svg></figure>' +
+    '<p class="small muted">Dot size and darkness: small = mild, medium = moderate, large = severe.</p>';
+}
+function autoAxis(vals, pad, step) {
+  const lo = Math.floor((Math.min.apply(null, vals) - pad) / step) * step;
+  const hi = Math.ceil((Math.max.apply(null, vals) + pad) / step) * step;
+  return { min: lo, max: hi, ticks: [lo, Math.round((lo + hi) / 2), hi] };
+}
+
+/* ======================= TRENDS ======================= */
+const ITEM_SERIES = {
+  adhd: { avgLabel: 'ADHD avg', keys: ['focus', 'action', 'organize', 'finish'], names: { focus: 'Focus', action: 'Action', organize: 'Organised', finish: 'Finishing' } },
+  mood: { avgLabel: 'Mood avg', keys: ['mood', 'joy', 'interest', 'connection'], names: { mood: 'Mood', joy: 'Joy', interest: 'Interest', connection: 'Connection' } }
+};
+function trendRange() {
+  const t = today(), s = startDate();
+  if (S.trends.range === 'all') return { from: s, to: t };
+  const from = Logic.addDays(t, -(Number(S.trends.range) * 7 - 1));
+  return { from: s && s > from ? s : from, to: t };
+}
+function groupChartHTML(group, title, days, from, to) {
+  const g = ITEM_SERIES[group];
+  const sel = S.trends[group];
+  const domain = group === 'adhd' ? Logic.ADHD : Logic.MOOD;
+  const defs = [];
+  if (sel.indexOf('avg') >= 0) defs.push({ label: g.avgLabel, cls: 'k1', fn: d => Logic.domainScore(d, domain) });
+  g.keys.forEach((k, i) => { if (sel.indexOf(k) >= 0) defs.push({ label: g.names[k], cls: 'k' + (i + 2), thin: true, fn: d => Logic.num(d[k]) }); });
+  const toggles = '<div class="chips" role="group" aria-label="Lines to show" style="margin:6px 0 2px">' +
+    [['avg', 'Average']].concat(g.keys.map(k => [k, g.names[k]])).map(o => '<button type="button" class="chip" aria-pressed="' + (sel.indexOf(o[0]) >= 0) + '" data-act="trendSel" data-g="' + group + '" data-v="' + o[0] + '" data-fid="ts-' + group + '-' + o[0] + '" style="min-height:44px;padding:6px 12px">' + esc(o[1]) + '</button>').join('') + '</div>';
+  return '<section class="card"><h3>' + esc(title) + '</h3>' + toggles + dailyChart(title, days, from, to, defs) + '</section>';
+}
+function trendsHTML() {
+  const ranges = [['2', '2 weeks'], ['4', '4 weeks'], ['8', '8 weeks'], ['all', 'All']];
+  let h = '<h2 style="margin:4px 0 10px">Trends</h2><div class="seg" role="group" aria-label="Time range" style="margin-bottom:14px">' +
+    ranges.map(r => '<button type="button" aria-pressed="' + (S.trends.range === r[0]) + '" data-act="trendRange" data-v="' + r[0] + '" data-fid="tr-' + r[0] + '">' + r[1] + '</button>').join('') + '</div>';
+  const all = Logic.loggedDays(S.data, startDate(), today());
+  if (all.length < 2) {
+    return h + '<section class="card empty">' + ICONS.chart + '<h3>Charts appear after a few check-ins</h3><p>Do two or three daily check-ins and your trends will show up here.</p></section>';
+  }
+  const r = trendRange();
+  const days = Logic.loggedDays(S.data, r.from, r.to);
+  h += '<p class="muted small">Faint dots = single days · bold line = 7-day average · dashed lines = medication changes.</p>';
+  h += groupChartHTML('adhd', 'ADHD: focus & action', days, r.from, r.to);
+  h += groupChartHTML('mood', 'Mood & connection', days, r.from, r.to);
+  h += '<section class="card"><h3>Pleasure vs productivity</h3><p class="muted small">If finishing rises but joy doesn’t, that’s worth raising with your doctor.</p>' +
+    dailyChart('Pleasure vs productivity', days, r.from, r.to, [{ label: 'Joy', cls: 'k5', fn: d => Logic.num(d.joy) }, { label: 'Finishing', cls: 'k1', fn: d => Logic.num(d.finish) }]) + '</section>';
+  h += '<section class="card"><h3>Energy through the day</h3>' +
+    dailyChart('Energy: morning, afternoon, evening', days, r.from, r.to, [{ label: 'Morning', cls: 'k5', fn: d => Logic.num(d.energyAM) }, { label: 'Afternoon', cls: 'k1', fn: d => Logic.num(d.energyPM) }, { label: 'Evening', cls: 'k4', fn: d => Logic.num(d.energyEve) }], { noDots: true }) + '</section>';
+  h += '<section class="card"><h3>Sleep</h3>' +
+    dailyChart('Sleep hours', days, r.from, r.to, [{ label: 'Hours', cls: 'k1', fn: d => Logic.num(d.sleepHours) }], { yMin: 3, yMax: 10, yTicks: [4, 6, 8, 10], height: 170 }) +
+    dailyChart('Sleep quality', days, r.from, r.to, [{ label: 'Quality', cls: 'k3', fn: d => Logic.num(d.sleepQuality) }], { height: 170 }) + '</section>';
+  if (intimacyOn()) {
+    h += '<section class="card"><h3>Sexual well-being</h3>' +
+      dailyChart('Sexual desire and erections', days, r.from, r.to, [{ label: 'Desire', cls: 'k4', fn: d => Logic.num(d.libido) }, { label: 'Erections', cls: 'k1', fn: d => Logic.num(d.erection) }]) + '</section>';
+  }
+  const bp = days.filter(d => Logic.num(d.bpSys) !== null || Logic.num(d.bpDia) !== null);
+  const hr = days.filter(d => Logic.num(d.hr) !== null);
+  if (bp.length || hr.length) {
+    h += '<section class="card"><h3>Vitals</h3>';
+    if (bp.length) {
+      const vals = []; bp.forEach(d => { if (Logic.num(d.bpSys) !== null) vals.push(d.bpSys); if (Logic.num(d.bpDia) !== null) vals.push(d.bpDia); });
+      const ax = autoAxis(vals.concat([90]), 8, 10);
+      h += dailyChart('Blood pressure', bp, r.from, r.to, [{ label: 'Systolic', cls: 'k2', fn: d => Logic.num(d.bpSys) }, { label: 'Diastolic', cls: 'k1', fn: d => Logic.num(d.bpDia) }],
+        { raw: true, yMin: ax.min, yMax: ax.max, yTicks: ax.ticks, refLines: [{ y: 140, label: '140' }, { y: 90, label: '90' }], height: 190 });
+    }
+    if (hr.length) {
+      const ax = autoAxis(hr.map(d => d.hr).concat([100]), 6, 10);
+      h += dailyChart('Resting heart rate', hr, r.from, r.to, [{ label: 'Heart rate', cls: 'k3', fn: d => Logic.num(d.hr) }],
+        { raw: true, yMin: ax.min, yMax: ax.max, yTicks: ax.ticks, refLines: [{ y: 100, label: '100' }], height: 170 });
+    }
+    h += '</section>';
+  }
+  h += '<section class="card"><h3>Side effects</h3>' + effectStrip(days, r.from, r.to) + '</section>';
+  return h;
+}
+
+/* ======================= REPORT ======================= */
+const REFLECT_SHORT = {
+  qAction: ['Much harder', 'Harder', 'Same', 'Easier', 'Much easier'],
+  qPleasure: ['Both up', 'Productive only', 'Pleasure only', 'No change', 'Both worse'],
+  qConnection: ['Indifferent', 'More indifferent', 'Mixed', 'More connected', 'Connected'],
+  qEnergy: ['Crashed', 'Often crashed', 'Uneven', 'Mostly steady', 'Steady'],
+  qLibido: ['Clearly worse', 'Slightly worse', 'Unchanged', 'Slightly better', 'Clearly better'],
+  global: ['Much worse', 'Worse', 'No change', 'Better', 'Much better']
+};
+function reflectShort(key, v) { const a = REFLECT_SHORT[key]; return a && v >= 1 && v <= 5 ? a[v - 1] : '–'; }
+function ensureReportRange() {
+  const cw = currentWeek(); const r = S.report;
+  if (!r.to || r.to > cw) r.to = cw;
+  if (!r.from || r.from > cw) r.from = Math.max(1, cw - 3);
+  if (r.from > r.to) r.from = r.to;
+}
+function reportTabHTML() {
+  ensureReportRange();
+  const cw = currentWeek(); const r = S.report;
+  const opts = sel => { let o = ''; for (let w = 1; w <= cw; w++) o += '<option value="' + w + '"' + (w === sel ? ' selected' : '') + '>Week ' + w + ' (' + esc(weekLabel(w)) + ')</option>'; return o; };
+  const presets = [['2', 'Last 2'], ['4', 'Last 4'], ['8', 'Last 8'], ['all', 'All']];
+  const isPreset = p => r.to === cw && r.from === (p === 'all' ? 1 : Math.max(1, cw - Number(p) + 1));
+  const sw = (key, label) => '<div class="switchrow"><span class="lbltxt" id="sw-' + key + '">' + label + '</span><button type="button" class="switch" role="switch" aria-checked="' + !!r[key] + '" aria-labelledby="sw-' + key + '" data-act="repToggle" data-v="' + key + '" data-fid="rt-' + key + '"></button></div>';
+  let h = '<div class="no-print"><h2 style="margin:4px 0 10px">Report for your doctor</h2><section class="card">' +
+    '<div class="two"><label class="field"><span>From</span><select class="inp" data-in="repFrom">' + opts(r.from) + '</select></label>' +
+    '<label class="field"><span>To</span><select class="inp" data-in="repTo">' + opts(r.to) + '</select></label></div>' +
+    '<div class="seg" role="group" aria-label="Quick ranges" style="margin-bottom:14px">' + presets.map(p => '<button type="button" aria-pressed="' + isPreset(p[0]) + '" data-act="repPreset" data-v="' + p[0] + '" data-fid="rp-' + p[0] + '">' + p[1] + '</button>').join('') + '</div>' +
+    (intimacyOn() ? sw('intimacy', 'Include intimacy section') : '') + sw('notes', 'Include notes & reflections text') + sw('appendix', 'Include daily log appendix') +
+    '<button type="button" class="btn primary big" data-act="print" data-fid="print">Save as PDF</button>' +
+    '<p class="muted small" style="margin-top:8px">In the print dialog choose <b>“Save as PDF”</b> as the printer. On iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p></section>' +
+    '<p class="muted small">Preview:</p></div>';
+  h += '<div class="print-area">' + reportHTML(r.from, r.to, { intimacy: r.intimacy && intimacyOn(), notes: r.notes, appendix: r.appendix }) + '</div>';
+  return h;
+}
+function arw(cur, prev, mode) {
+  const d = diff(cur, prev);
+  if (d === null || Math.abs(d) < Logic.THRESHOLD - 1e-9) return '';
+  const up = d > 0; const cls = mode === 'neu' ? 'neu' : (up ? 'good' : 'bad');
+  return '<span class="ar ' + cls + '" title="' + Logic.sgn(d) + ' vs previous week">' + (up ? '▲' : '▼') + '</span>';
+}
+function weekX(date) { return (Logic.daysBetween(startDate(), date) + 0.5) / 7 + 0.5; }
+function weeklyChart(title, ws, defs, from, to, opts) {
+  opts = opts || {};
+  const series = defs.map(df => ({ label: df.label, cls: df.cls, dots: null,
+    line: ws.filter(s => s.n > 0 && Logic.num(s[df.key]) !== null).map(s => ({ x: s.week, v: s[df.key] })) }));
+  const nW = to - from + 1; const step = Math.max(1, Math.ceil(nW / 8));
+  const xl = []; for (let w = from; w <= to; w += step) xl.push({ x: w, text: 'W' + w });
+  const rf = Logic.weekRange(from, startDate()).from, rt = Logic.weekRange(to, startDate()).to;
+  const markers = Logic.liveEvents(S.data).filter(e => e.date > rf && e.date <= rt)
+    .map(e => ({ x: weekX(e.date), label: shortMed(e.name) + ' ' + (e.type === 'stop' ? 'stop' : (e.dose || e.type)) }));
+  const svg = lineChart({ title: title, summary: summarize(series, 'weekly mean'), xMin: from - 0.4, xMax: to + 0.4,
+    yMin: opts.yMin || 1, yMax: opts.yMax || 5, yTicks: opts.yTicks || [1, 3, 5], series: series, markers: markers,
+    xLabels: xl.map(x => Object.assign(x, { mid: true })), maxGap: 1, height: 200, labelW: 70, width: 340 });
+  return '<div class="rchart"><h3>' + esc(title) + '</h3>' + svg + '</div>';
+}
+function reportHTML(from, to, o) {
+  const start = startDate();
+  const today_ = today();
+  const rFrom = Logic.weekRange(from, start).from;
+  const rTo = Logic.minDate(Logic.weekRange(to, start).to, today_);
+  const weeks = []; for (let w = from; w <= to; w++) weeks.push(w);
+  const ws = weeks.map(w => Logic.weekStats(S.data, w));
+  const rs = Logic.rangeStats(S.data, rFrom, rTo);
+  const name = settings().name;
+  let h = '<article class="rpt" aria-label="Report preview">';
+  /* 1 title */
+  h += '<h1>Treatment tracking report</h1><div class="meta">' + (name ? '<b>' + esc(name) + '</b> · ' : '') +
+    'Weeks ' + from + (to !== from ? '–' + to : '') + ' (' + esc(Logic.fmtDate(rFrom)) + ' – ' + esc(Logic.fmtDate(rTo)) + ') · tracking started ' + esc(Logic.fmtDate(start)) +
+    ' · generated ' + esc(Logic.fmtDate(today_)) + '<br>Self-reported by patient. Daily check-ins logged: ' + rs.n + ' of ' + (Logic.daysBetween(rFrom, rTo) + 1) + ' days. Scales are 1–5 (higher = better) unless stated.</div>';
+  /* 2 medication */
+  const reg = Logic.activeMeds(S.data, rTo);
+  const evs = Logic.liveEvents(S.data).filter(e => e.date <= rTo);
+  h += '<h2>Medication</h2><p><b>Current regimen:</b> ' + (reg.length ? reg.map(m => esc(m.name) + (m.dose ? ' ' + esc(m.dose) : '')).join(', ') : 'none recorded') + '</p>';
+  if (evs.length) h += '<table><thead><tr><th>Date</th><th>Change</th><th>Medication</th><th>Dose</th><th>Note</th></tr></thead><tbody>' +
+    evs.map(e => '<tr><td>' + esc(Logic.fmtDate(e.date)) + '</td><td>' + esc(e.type === 'start' ? 'Start' : e.type === 'stop' ? 'Stop' : 'Change') + '</td><td>' + esc(e.name) + '</td><td>' + esc(e.dose || '') + '</td><td>' + esc(e.note || '') + '</td></tr>').join('') + '</tbody></table>';
+  const adhK = Object.keys(rs.adherence);
+  h += '<p><b>Adherence in range:</b> ' + (adhK.length ? adhK.map(k => { const a = rs.adherence[k]; return esc(a.name) + ' ' + (a.answered ? Math.round(a.taken / a.answered * 100) + '% (' + a.taken + '/' + a.answered + ' days answered)' : 'not answered'); }).join(' · ') : 'no answers') + '</p>';
+  /* 3 five key questions */
+  const usable = ws.filter(s => s.n >= 3);
+  const last = usable.length ? usable[usable.length - 1] : (ws[ws.length - 1]);
+  let base = usable.length > 1 ? usable[0] : null;
+  let baseLabel = base ? 'Week ' + base.week : 'baseline';
+  let lastIsBaseline = false;
+  if (!base) {
+    const b = Logic.baselineWeek(S.data, last ? last.week : to);
+    if (b && last && b.week < last.week) { base = b; baseLabel = 'Week ' + b.week + ' baseline'; }
+    else if (b && last && b.week === last.week) lastIsBaseline = true;
+  }
+  const prevOfLast = last && last.week > 1 ? Logic.weekStats(S.data, last.week - 1) : null;
+  let five = Logic.fiveQuestions(last, base || (lastIsBaseline ? last : null), prevOfLast, { baseLabel: baseLabel });
+  if (!o.intimacy) five = five.filter(q => q.key !== 'libido');
+  h += '<h2>Five key questions</h2><p class="note">Verdict compares ' + (last ? 'Week ' + last.week : 'the last week') + (base && base !== last ? ' with ' + esc(baseLabel) : '') + '; a change of 0.3 or more on the 1–5 scale counts. “Computed” comes from daily answers; “Patient’s view” is the weekly reflection.</p>';
+  const mark = { good: '▲', bad: '▼', warn: '!', flat: '–', base: '◆', na: '·' };
+  five.forEach(q => {
+    h += '<div class="qi ' + q.tone + '"><div class="qt">' + esc(q.title) + '</div><div class="qv"><span class="tonemark">' + (mark[q.tone] || '') + '</span>' + esc(q.verdict) + '</div>' + (q.detail ? '<div class="qd">' + esc(q.detail) + '</div>' : '') +
+      '<div class="tscroll"><table class="qtab"><thead><tr><th></th>' + weeks.map(w => '<th class="n">W' + w + '</th>').join('') + '</tr></thead><tbody>' +
+      '<tr><th>Computed</th>' + ws.map(s => '<td class="n">' + esc(Logic.fiveValue(q.key, s)) + '</td>').join('') + '</tr>' +
+      '<tr><th>Patient’s view</th>' + weeks.map(w => { const rec = getWeekRec(w); return '<td class="n">' + esc(rec && rec.completed ? reflectShort(q.reflect, rec[q.reflect]) : '–') + '</td>'; }).join('') + '</tr>' +
+      '</tbody></table></div></div>';
+  });
+  /* 4 weekly summary table */
+  h += '<h2>Weekly summary</h2><div class="tscroll"><table><thead><tr><th>Week</th><th class="n">Days</th><th class="n">ADHD</th><th class="n">Mood</th><th class="n">Joy</th><th class="n">Connect.</th><th class="n">Energy AM/PM/Eve</th><th class="n">Sleep h</th>' +
+    (o.intimacy ? '<th class="n">Libido</th><th class="n">Erections</th>' : '') + '<th class="n">Benefit h</th><th class="n">Crash days</th><th>Overall (patient)</th></tr></thead><tbody>' +
+    ws.map((s, i) => {
+      const p = i > 0 ? ws[i - 1] : (s.week > 1 ? Logic.weekStats(S.data, s.week - 1) : null);
+      const c = (k, mode) => '<td class="n">' + f1(s[k]) + (p && s.n && p.n ? arw(s[k], p[k], mode || 'up') : '') + '</td>';
+      const rec = getWeekRec(s.week);
+      return '<tr><td>W' + s.week + (s.week === 1 ? ' (baseline)' : '') + '</td><td class="n">' + s.n + '/7</td>' + c('adhd') + c('moodDomain') + c('joy') + c('connection') +
+        '<td class="n">' + f1(s.energyAM) + ' / ' + f1(s.energyPM) + ' / ' + f1(s.energyEve) + '</td>' + c('sleepHours', 'neu') +
+        (o.intimacy ? c('libido') + c('erection') : '') + '<td class="n">' + f1(s.benefitHours) + '</td><td class="n">' + (s.crashN ? s.crashDays + '/' + s.crashN : '–') + '</td>' +
+        '<td>' + esc(rec && rec.completed ? reflectShort('global', rec.global) : '–') + '</td></tr>';
+    }).join('') + '</tbody></table></div><p class="note">▲/▼ = change of 0.3 or more vs the previous week (green/red = better/worse; grey = neutral measure). Crash days = days with a wearing-off crash / days answered.</p>';
+  /* 5 charts */
+  h += '<h2>Trends (weekly means)</h2><div class="grid2">' +
+    weeklyChart('ADHD (domain mean)', ws, [{ key: 'adhd', label: 'ADHD', cls: 'k1' }], from, to) +
+    weeklyChart('Mood (domain mean)', ws, [{ key: 'moodDomain', label: 'Mood', cls: 'k5' }], from, to) +
+    weeklyChart('Pleasure vs productivity', ws, [{ key: 'joy', label: 'Joy', cls: 'k5' }, { key: 'finish', label: 'Finishing', cls: 'k1' }], from, to) +
+    weeklyChart('Energy through the day', ws, [{ key: 'energyAM', label: 'AM', cls: 'k5' }, { key: 'energyPM', label: 'PM', cls: 'k1' }, { key: 'energyEve', label: 'Evening', cls: 'k4' }], from, to) +
+    weeklyChart('Sleep hours', ws, [{ key: 'sleepHours', label: 'Hours', cls: 'k1' }], from, to, { yMin: 3, yMax: 10, yTicks: [4, 6, 8, 10] }) +
+    (o.intimacy ? weeklyChart('Sexual desire & erections', ws, [{ key: 'libido', label: 'Desire', cls: 'k4' }, { key: 'erection', label: 'Erections', cls: 'k1' }], from, to)
+      : weeklyChart('Sleep quality', ws, [{ key: 'sleepQuality', label: 'Quality', cls: 'k3' }], from, to)) +
+    '</div><p class="note">Dashed vertical lines mark medication changes.</p>';
+  /* 6 tolerability */
+  const seWeeks = n => weeks.filter((w, i) => ws[i].sideEffects[n]).map(w => 'W' + w).join(', ');
+  h += '<h2>Tolerability</h2><h3>Side effects (days reported in range)</h3>' + sideEffectTable(rs.sideEffects, { title: 'Weeks', fn: seWeeks }) +
+    (rs.sideEffectsNoneDays ? '<p class="note">“No side effects” reported on ' + rs.sideEffectsNoneDays + ' day(s).</p>' : '');
+  const anyVitals = ws.some(s => s.sys || s.hrStats || (getWeekRec(s.week) && Logic.num(getWeekRec(s.week).weight) !== null));
+  if (anyVitals) {
+    h += '<h3>Vitals per week</h3><table><thead><tr><th>Week</th><th class="n">BP mean</th><th class="n">BP range</th><th class="n">HR mean</th><th class="n">HR range</th><th class="n">Readings worth mentioning</th><th class="n">Weight</th></tr></thead><tbody>' +
+      ws.map(s => {
+        const rec = getWeekRec(s.week);
+        return '<tr><td>W' + s.week + '</td><td class="n">' + (s.sys && s.dia ? Math.round(s.sys.mean) + '/' + Math.round(s.dia.mean) : '–') + '</td><td class="n">' + (s.sys && s.dia ? s.sys.min + '–' + s.sys.max + ' / ' + s.dia.min + '–' + s.dia.max : '–') + '</td>' +
+          '<td class="n">' + (s.hrStats ? Math.round(s.hrStats.mean) : '–') + '</td><td class="n">' + (s.hrStats ? s.hrStats.min + '–' + s.hrStats.max : '–') + '</td>' +
+          '<td class="n">' + (s.flagged.length ? '<span class="flag">' + s.flagged.length + '</span>' : '0') + '</td><td class="n">' + (rec && Logic.num(rec.weight) !== null ? rec.weight + ' ' + esc(settings().weightUnit) : '–') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    if (rs.flagged.length) h += '<p class="note">Readings worth mentioning (systolic ≥140, diastolic ≥90 or heart rate >100): ' + rs.flagged.map(f => esc(Logic.fmtDate(f.date)) + ' ' + esc(f.text)).join('; ') + '.</p>';
+  } else h += '<p class="note">No blood pressure, heart-rate or weight entries in this range.</p>';
+  h += '<h3>Appetite</h3><p>' + (rs.appetiteN ? 'Mean ' + f1(rs.appetite) + ' (3 = usual) · less than usual on ' + rs.appetiteLow + ' day(s) · more than usual on ' + rs.appetiteHigh + ' day(s) · ' + rs.appetiteN + ' days answered.' : 'No appetite answers.') + '</p>';
+  /* 7 safety */
+  h += '<h2>Safety question (weekly)</h2><p class="note">“Any thoughts that life isn’t worth living, or of harming yourself?”</p><table><thead><tr><th>Week</th><th>Answer</th></tr></thead><tbody>' +
+    weeks.map(w => { const rec = getWeekRec(w); const v = rec ? rec.safety : undefined; const flag = v === 1 || v === 2; return '<tr><td>W' + w + '</td><td>' + (flag ? '<span class="flag">' : '') + esc(v === 0 || v === 1 || v === 2 ? SAFETY_OPTS[v] : 'Not answered') + (flag ? '</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>';
+  /* 8 reflections text */
+  if (o.notes) {
+    h += '<h2>Reflections & notes</h2>';
+    const refl = weeks.map(w => ({ w: w, r: getWeekRec(w) })).filter(x => x.r && (x.r.win || x.r.hard || x.r.question));
+    if (refl.length) h += '<table><thead><tr><th>Week</th><th>Best moment</th><th>Hardest part</th><th>Question for doctor</th></tr></thead><tbody>' +
+      refl.map(x => '<tr><td>W' + x.w + '</td><td>' + esc(x.r.win || '') + '</td><td>' + esc(x.r.hard || '') + '</td><td>' + esc(x.r.question || '') + '</td></tr>').join('') + '</tbody></table>';
+    else h += '<p class="note">No written reflections in this range.</p>';
+    if (rs.tagged.length) h += '<h3>Unusual days & daily notes</h3><table><tbody>' + rs.tagged.map(t => '<tr><td style="white-space:nowrap">' + esc(Logic.fmtLong(t.date)) + '</td><td>' + esc(t.tags.join(', ')) + '</td><td>' + esc(t.note) + '</td></tr>').join('') + '</tbody></table>';
+  }
+  /* 9 appendix */
+  if (o.appendix) {
+    const cols = ['focus', 'action', 'organize', 'finish', 'mood', 'joy', 'interest', 'connection', 'energyAM', 'energyPM', 'energyEve', 'sleepHours', 'sleepQuality', 'appetite']
+      .concat(o.intimacy ? ['libido', 'erection'] : []).concat(['benefitHours', 'crash', 'bpSys', 'bpDia', 'hr']);
+    const heads = { focus: 'Foc', action: 'Act', organize: 'Org', finish: 'Fin', mood: 'Mood', joy: 'Joy', interest: 'Int', connection: 'Con', energyAM: 'E-AM', energyPM: 'E-PM', energyEve: 'E-Ev', sleepHours: 'Sl h', sleepQuality: 'Sl Q', appetite: 'App', libido: 'Lib', erection: 'Ere', benefitHours: 'Ben h', crash: 'Crash', bpSys: 'Sys', bpDia: 'Dia', hr: 'HR' };
+    h += '<h2>Appendix: daily log</h2><p class="note">Meds: first letter of each medication, ✓ taken, ✗ not taken, – not answered. Ere “n/a” = not applicable that day.</p><div class="tscroll"><table class="daylog"><thead><tr><th>Date</th><th>Meds</th>' + cols.map(c => '<th class="n">' + heads[c] + '</th>').join('') + '</tr></thead><tbody>' +
+      rs.days.map(d => {
+        const meds = Logic.activeMeds(S.data, d.date).map(m => { const v = d.medsTaken ? d.medsTaken[m.key] : undefined; return esc(m.name.charAt(0).toUpperCase()) + (v === true ? '✓' : v === false ? '✗' : '–'); }).join(' ');
+        const se = d.sideEffects ? Object.keys(d.sideEffects).filter(k => d.sideEffects[k]).map(k => k + (k === 'Other' && d.sideEffectOther ? ' (' + d.sideEffectOther + ')' : '') + ' ' + Logic.SEVERITY[d.sideEffects[k]].toLowerCase()).join(', ') : '';
+        const sub = [];
+        if (se) sub.push('Side effects: ' + se); else if (d.sideEffectsNone) sub.push('No side effects');
+        if (d.tags && d.tags.length) sub.push('Tags: ' + d.tags.join(', '));
+        if (o.notes && d.note) sub.push('Note: ' + d.note);
+        const cells = cols.map(c => '<td class="n">' + (c === 'erection' && d.erectionNA ? 'n/a' : (Logic.num(d[c]) !== null ? d[c] : '')) + '</td>').join('');
+        return '<tr' + (sub.length ? ' class="hasSub"' : '') + '><td style="white-space:nowrap">' + esc(Logic.fmtLong(d.date)) + (d.completed ? '' : '*') + '</td><td>' + meds + '</td>' + cells + '</tr>' +
+          (sub.length ? '<tr class="sub"><td></td><td colspan="' + (cols.length + 1) + '">' + esc(sub.join(' · ')) + '</td></tr>' : '');
+      }).join('') + '</tbody></table></div><p class="note">* = check-in not completed that day (partial answers).</p>';
+  }
+  h += '<div class="foot">Self-reported tracking data. Not a diagnostic instrument.</div></article>';
+  return h;
+}
+
+/* ======================= SETTINGS ======================= */
+function settingsHTML() {
+  const st = settings();
+  const demoNote = S.demo ? '<p class="small muted">Demo mode: changes are kept in memory only.</p>' : '';
+  let h = '<h2 style="margin:4px 0 12px">Settings</h2>';
+  h += '<section class="card"><h3>You</h3>' + demoNote +
+    '<label class="field"><span>Name <span class="muted small">(optional, shown on the report)</span></span><input class="inp" maxlength="60" value="' + esc(st.name) + '" data-in="setName" autocomplete="name"></label>' +
+    '<label class="field"><span>Tracking start date <span class="muted small">(Week 1 = baseline)</span></span><input class="inp" type="date" max="' + today() + '" value="' + esc(st.startDate || '') + '" data-in="setStart"></label>' +
+    '<div class="field"><span style="display:block;font-weight:600;margin-bottom:6px" id="unit-l">Weight unit</span><div class="seg" role="radiogroup" aria-labelledby="unit-l">' +
+    ['kg', 'lb'].map(u => '<button type="button" role="radio" aria-checked="' + (st.weightUnit === u) + '" data-act="setUnit" data-v="' + u + '" data-fid="unit-' + u + '">' + u + '</button>').join('') + '</div></div>' +
+    '<div class="switchrow"><span class="lbltxt" id="sw-int">Include intimacy section<span class="small muted" style="display:block;font-weight:400">Sexual desire & erections in check-ins, charts and report</span></span><button type="button" class="switch" role="switch" aria-checked="' + intimacyOn() + '" aria-labelledby="sw-int" data-act="toggleIntimacy" data-fid="sw-int"></button></div></section>';
+  const evs = Logic.liveEvents(S.data).slice().reverse();
+  h += '<section class="card"><h3>Medications</h3><p class="muted small">Each line is a start, dose change or stop. The check-in always asks about what is active on that day.</p><ul class="list">' +
+    (evs.length ? evs.map(e => '<li><div style="flex:1"><b>' + esc(e.name) + (e.dose ? ' ' + esc(e.dose) : '') + '</b> <span class="badge">' + esc(e.type === 'start' ? 'Start' : e.type === 'stop' ? 'Stop' : 'Change') + '</span><div class="small muted">' + esc(Logic.fmtDate(e.date)) + (e.note ? ' · ' + esc(e.note) : '') + '</div></div><button type="button" class="btn soft" data-act="medEdit" data-v="' + esc(e.id) + '" data-fid="me-' + esc(e.id) + '">Edit</button></li>').join('') : '<li class="muted">No medications yet.</li>') +
+    '</ul><button type="button" class="btn primary block" data-act="medAdd" data-fid="medAdd" style="margin-top:10px">Add a medication change</button></section>';
+  h += '<section class="card"><h3>Your data</h3>';
+  if (S.demo) h += '<p class="muted small">Saving, merging and erasing are switched off in demo mode. Open the file without “?demo=1” to use your own data.</p>';
+  else if (WEB) {
+    const ds = daysSinceBackup();
+    h += '<p class="small">Your entries are kept on this device, in this browser. ' + (ds === null ? 'No backup has been made yet.' : isFileSaved() ? 'Everything is in your last backup.' : 'Last backup: ' + (ds === 0 ? 'today' : ds + ' day' + (ds === 1 ? '' : 's') + ' ago') + ' — newer entries are only on this device.') + (S.storageOK ? '' : ' This browser can’t keep entries between visits.') + '</p>' +
+      '<div class="stack"><button type="button" class="btn primary block" data-act="backup" data-fid="saveFile">Back up (share to Drive)</button>' +
+      '<p class="small muted">Shares a small data file. Save it to Google Drive, then on your computer open the tracker file → Settings → Merge data from another copy.</p>' +
+      '<button type="button" class="btn soft block" data-act="mergePick" data-fid="merge">Merge data from another copy</button>' +
+      '<input type="file" id="merge-file" class="vh" accept=".html,.htm,.json,text/html,application/json" data-in="mergeFile" tabindex="-1" aria-hidden="true">' +
+      '<button type="button" class="btn soft block" data-act="saveFile" data-fid="dlFile">Download tracker file with my data</button>' +
+      '<button type="button" class="btn danger block" data-act="eraseOpen" data-fid="erase">Erase all data…</button></div>';
+  }
+  else {
+    h += '<p class="small">' + (isFileSaved() ? 'Everything is saved inside the tracker file.' : 'Some entries are only in this browser so far.') + (S.storageOK ? '' : ' This browser can’t keep entries between visits.') + '</p>' +
+      '<div class="stack"><button type="button" class="btn primary block" data-act="saveFile" data-fid="saveFile">Save to file</button>';
+    if (FileSave.supported) {
+      h += S.handle
+        ? '<p class="small muted">Connected to “' + esc(S.handle.name) + '” — saves automatically after each check-in' + (S.handlePerm === 'granted' ? '.' : ' once you allow it (tap Save to file).') + '</p><button type="button" class="btn soft block" data-act="disconnectFile" data-fid="disc">Disconnect file</button>'
+        : '<p class="small muted">Connect the tracker file once (choose the same file to overwrite it) and it will save itself after every check-in.</p><button type="button" class="btn soft block" data-act="connectFile" data-fid="conn">Connect tracker file</button>';
+    } else {
+      h += '<p class="small muted">On this browser “Save to file” downloads a fresh copy — replace the old file in your cloud folder with it.</p>';
+    }
+    h += '<button type="button" class="btn soft block" data-act="mergePick" data-fid="merge">Merge data from another copy</button>' +
+      '<input type="file" id="merge-file" class="vh" accept=".html,.htm,.json,text/html,application/json" data-in="mergeFile" tabindex="-1" aria-hidden="true">' +
+      '<button type="button" class="btn soft block" data-act="exportJson" data-fid="exp">Export JSON backup</button>' +
+      '<button type="button" class="btn danger block" data-act="eraseOpen" data-fid="erase">Erase all data…</button></div>';
+  }
+  h += '</section>';
+  h += '<section class="card"><h3>About</h3><p class="small">Wellbeing Tracker · data format v1 · works offline, no internet connection used.</p><p class="small muted">Self-reported tracking data. Not a diagnostic instrument. It does not replace medical advice.</p>' +
+    '<button type="button" class="btn soft" data-act="help" data-fid="help2">How this works</button> <a class="btn ghost" href="?demo=1" target="_blank" rel="noopener">Open demo</a></section>';
+  return h;
+}
+
+/* ======================= OVERLAYS ======================= */
+let overlayReturnFid = null;
+function openOverlay(o) {
+  const ae = document.activeElement;
+  overlayReturnFid = ae && ae.getAttribute ? ae.getAttribute('data-fid') : null;
+  S.overlay = o; renderOverlay();
+}
+function closeOverlay() {
+  S.overlay = null; renderOverlay();
+  if (overlayReturnFid) { const el = document.querySelector('#app [data-fid="' + overlayReturnFid + '"]'); if (el) el.focus(); }
+}
+function helpBody() {
+  if (WEB) return '<p>A quick daily check-in (about 3 minutes) plus a 2-minute weekly reflection. Your doctor gets a short PDF with weekly trends.</p>' +
+    '<h3>Put it on your home screen first</h3><p><b>iPhone (Safari):</b> Share → Add to Home Screen. <b>Android (Chrome):</b> ⋮ menu → Add to Home screen. Then always open it from that icon — it keeps its own entries, separate from the browser, and works without a connection once loaded.</p>' +
+    '<h3>Where are my entries kept?</h3><p>On this device only, inside this browser. Nothing is sent to the website this page came from. Clearing your browser data, or deleting the home-screen icon, would remove them — so back up regularly.</p>' +
+    '<h3>Backing up and using your computer</h3><p>Tap the pill at the top (or Settings → <b>Back up</b>) about once a week and choose Google Drive in the share sheet. On your computer, open the tracker file and use Settings → <b>Merge data from another copy</b>, pick that backup file, then Save to file. Merging never loses anything: the newest version of each day wins.</p>' +
+    '<h3>Bringing entries onto this device</h3><p>Settings → <b>Merge data from another copy</b>, then pick the tracker file or a backup file from Google Drive.</p>' +
+    '<h3>Making the PDF</h3><p>Go to <b>Report</b>, choose the weeks, tap <b>Save as PDF</b> and pick “Save as PDF” as the printer. On iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>' +
+    '<h3>Reminders</h3><p>This page can’t send notifications. Set a daily phone alarm (for example 9 pm) called “Check-in”.</p>' +
+    '<h3>Important</h3><p>This is self-reported tracking, not a diagnostic tool. If you have thoughts of harming yourself, contact your doctor soon, or your local emergency number or a crisis line now (in the US: 988).</p>';
+  return '<p>A quick daily check-in (about 3 minutes) plus a 2-minute weekly reflection. Your doctor gets a short PDF with weekly trends.</p>' +
+    '<h3>Where are my entries kept?</h3><p>Every tap is saved straight away in this browser. To keep them inside the tracker file itself (so other devices and backups have them), use <b>Save to file</b> — the pill at the top tells you whether the file is up to date.</p>' +
+    '<h3>On a PC or Mac</h3><p><b>Chrome or Edge:</b> the first time you tap Save to file, pick this same tracker file (for example in your Google Drive folder from “Drive for desktop”) and confirm overwriting it. After that it saves itself after every check-in; after reopening the browser you may need to tap the pill once to allow it again.<br><b>Safari or Firefox:</b> Save to file downloads a fresh copy. Replace the old file with it.</p>' +
+    '<h3>On a phone</h3><p>Phones can’t overwrite a file in place, so Save to file downloads a fresh copy. In the Google Drive app tap + → Upload, pick the downloaded file, then delete the old copy. (On drive.google.com you can instead right-click the old file → File information → Manage versions → Upload new version, which keeps the same file.) Tip: if you mostly use one device, do your check-ins there and save to file once or twice a week.</p>' +
+    '<h3>Using more than one device</h3><p>Each browser remembers its own entries. Open the newest file and use Settings → <b>Merge data from another copy</b> to combine copies — nothing is lost, the newest version of each day wins.</p>' +
+    '<h3>Making the PDF</h3><p>Go to <b>Report</b>, choose the weeks, tap <b>Save as PDF</b> and pick “Save as PDF” as the printer. On iPhone: Share → Print → pinch out on the preview → Share → Save to Files.</p>' +
+    '<h3>Reminders</h3><p>This file can’t send notifications. Set a daily phone alarm (for example 9 pm) called “Check-in”.</p>' +
+    '<h3>Important</h3><p>This is self-reported tracking, not a diagnostic tool. If you have thoughts of harming yourself, contact your doctor soon, or your local emergency number or a crisis line now (in the US: 988).</p>';
+}
+function overlayContent(o) {
+  if (o.type === 'help') return '<h2 id="sheet-h">How this works</h2>' + helpBody() + '<div class="actions"><button type="button" class="btn primary" data-act="closeOv">Got it</button></div>';
+  if (o.type === 'message') return '<h2 id="sheet-h">' + esc(o.title) + '</h2><p>' + esc(o.body) + '</p><div class="actions"><button type="button" class="btn primary" data-act="closeOv">OK</button></div>';
+  if (o.type === 'confirm') return '<h2 id="sheet-h">' + esc(o.title) + '</h2><p>' + esc(o.body) + '</p><div class="actions"><button type="button" class="btn soft" data-act="closeOv">' + esc(o.no || 'Cancel') + '</button><button type="button" class="btn primary" data-act="confirmYes">' + esc(o.yes || 'OK') + '</button></div>';
+  if (o.type === 'erase') return '<h2 id="sheet-h">Erase all data?</h2><p>This removes every check-in, reflection and medication from this browser. To remove them from the tracker file too, use Save to file afterwards. Consider exporting a JSON backup first.</p>' +
+    '<label class="field"><span>Type ERASE to confirm</span><input class="inp" id="erase-in" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p class="hint" id="erase-hint" aria-live="polite"></p>' +
+    '<div class="actions"><button type="button" class="btn soft" data-act="closeOv">Cancel</button><button type="button" class="btn danger" data-act="eraseGo">Erase everything</button></div>';
+  if (o.type === 'medEdit') {
+    const e = o.id ? S.data.medEvents[o.id] : null;
+    const names = Array.from(new Set(Logic.liveEvents(S.data).map(x => x.name)));
+    const v = e || { date: today(), name: '', dose: '', type: 'change', note: '' };
+    return '<h2 id="sheet-h">' + (e ? 'Edit medication entry' : 'Add a medication change') + '</h2>' +
+      '<label class="field"><span>Date</span><input class="inp" type="date" id="me-date" value="' + esc(v.date) + '"></label>' +
+      '<label class="field"><span>Medication name</span><input class="inp" id="me-name" list="me-names" maxlength="60" value="' + esc(v.name) + '" autocomplete="off"></label>' +
+      '<datalist id="me-names">' + names.map(n => '<option value="' + esc(n) + '"></option>').join('') + '</datalist>' +
+      '<div class="two"><label class="field"><span>Dose</span><input class="inp" id="me-dose" maxlength="30" value="' + esc(v.dose || '') + '" placeholder="e.g. 40 mg"></label>' +
+      '<label class="field"><span>Type</span><select class="inp" id="me-type">' + [['start', 'Start'], ['change', 'Dose change'], ['stop', 'Stop']].map(t => '<option value="' + t[0] + '"' + (v.type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select></label></div>' +
+      '<label class="field"><span>Note <span class="muted small">(optional)</span></span><input class="inp" id="me-note" maxlength="120" value="' + esc(v.note || '') + '"></label>' +
+      '<p class="hint" id="me-hint" aria-live="polite"></p>' +
+      '<div class="actions">' + (e ? '<button type="button" class="btn danger" data-act="medDelete">Delete</button><span class="spacer"></span>' : '') + '<button type="button" class="btn soft" data-act="closeOv">Cancel</button><button type="button" class="btn primary" data-act="medSave">Save</button></div>';
+  }
+  return '';
+}
+function renderOverlay() {
+  const host = $('#overlay-root .sheet-host'); if (!host) return;
+  if (!S.overlay) { host.innerHTML = ''; return; }
+  host.innerHTML = '<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" tabindex="-1">' + overlayContent(S.overlay) + '</div></div>';
+  const sheet = host.querySelector('.sheet');
+  const first = sheet.querySelector('input,select,textarea') || sheet.querySelector('.actions .btn.primary') || sheet;
+  first.focus();
+}
+function trapFocus(e) {
+  const sheet = $('#overlay-root .sheet'); if (!sheet) return;
+  const f = Array.from(sheet.querySelectorAll('button,input,select,textarea,a[href]')).filter(x => !x.disabled);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+/* ======================= ACTIONS ======================= */
+function setRating(f, v, toggle) {
+  const date = S.view.date; const d = getDay(date);
+  const clear = toggle && d && d[f] === v;
+  updateDay(date, x => { if (clear) delete x[f]; else { x[f] = v; if (f === 'erection') delete x.erectionNA; } });
+  render();
+}
+function backTo(b) { S.view = b ? b.view : null; S.tab = b ? b.tab : 'today'; }
+const ACT = {
+  tab(el) { S.tab = el.dataset.v; S.view = null; render(); window.scrollTo(0, 0); },
+  pill() { if (S.demo) toast('Demo mode — nothing is saved.'); else if (WEB) backupShare().then(() => render()); else saveToFile(false).then(() => render()); },
+  backup() { backupShare().then(() => { if (!inFlow()) render(); }); },
+  help() { openOverlay({ type: 'help' }); },
+  dismissWarn() { S.dismissedWarning = true; render(); },
+  welcomeStart() {
+    const st = ($('#w-start') || {}).value;
+    if (!Logic.isYMD(st) || st > today()) { toast('Please choose a start date (today or earlier).'); return; }
+    const s = settings();
+    s.name = (($('#w-name') || {}).value || '').trim().slice(0, 60); s.startDate = st; s.updatedAt = nowISO();
+    S.welcomeMeds.forEach((m, i) => {
+      const name = (($('#w-med-' + i) || {}).value || '').trim();
+      const dose = (($('#w-dose-' + i) || {}).value || '').trim();
+      if (!name) return;
+      const id = newId();
+      S.data.medEvents[id] = { id: id, date: st, name: name.slice(0, 60), dose: dose.slice(0, 30), note: m.note || '', type: 'start', updatedAt: nowISO() };
+    });
+    S.welcomeMeds = null; persist(); S.tab = 'today'; S.view = null; render(); window.scrollTo(0, 0);
+  },
+  toggleToday() { S.useToday = !S.useToday; render(); },
+  openDay(el) { openDay(el.dataset.v); },
+  openReflect(el) { S.view = { type: 'reflect', week: Number(el.dataset.v), back: { tab: S.tab, view: S.view } }; render(); window.scrollTo(0, 0); },
+  openWeek(el) { S.view = { type: 'week', week: Number(el.dataset.v) }; render(); window.scrollTo(0, 0); },
+  backWeeks() { S.view = null; render(); window.scrollTo(0, 0); },
+  rate(el) { setRating(el.dataset.f, Number(el.dataset.v), true); },
+  pick(el) {
+    const f = el.dataset.f, raw = el.dataset.v, date = S.view.date, d = getDay(date) || {};
+    if (f === 'benefit') {
+      const b = Logic.BENEFIT.find(x => x.code === raw);
+      updateDay(date, x => { if (x.benefit === raw) { delete x.benefit; delete x.benefitHours; } else { x.benefit = raw; x.benefitHours = b.hours; } });
+    } else {
+      const v = Number(raw);
+      setDayField(date, f, d[f] === v ? null : v);
+    }
+    render();
+  },
+  med(el) {
+    const key = el.dataset.k, yes = el.dataset.v === 'yes', date = S.view.date;
+    updateDay(date, d => {
+      d.medsTaken = Object.assign({}, d.medsTaken);
+      if (d.medsTaken[key] === yes) delete d.medsTaken[key]; else d.medsTaken[key] = yes;
+      if (d.medsTaken[key] === true && Logic.isStimulant(key)) {
+        d.medTimes = Object.assign({}, d.medTimes);
+        if (!d.medTimes[key]) { const t = lastMedTime(key, date); if (t) d.medTimes[key] = t; else delete d.medTimes[key]; }
+      } else if (d.medTimes) { d.medTimes = Object.assign({}, d.medTimes); delete d.medTimes[key]; }
+      if (d.medTimes && !Object.keys(d.medTimes).length) delete d.medTimes;
+      if (!Object.keys(d.medsTaken).length) delete d.medsTaken;
+    });
+    render();
+  },
+  erectNA() { updateDay(S.view.date, d => { if (d.erectionNA) delete d.erectionNA; else { d.erectionNA = true; delete d.erection; } }); render(); },
+  seNone() { updateDay(S.view.date, d => { if (d.sideEffectsNone) delete d.sideEffectsNone; else { d.sideEffectsNone = true; delete d.sideEffects; delete d.sideEffectOther; } }); render(); },
+  se(el) {
+    const n = el.dataset.n;
+    updateDay(S.view.date, d => {
+      const se = Object.assign({}, d.sideEffects);
+      const lv = ((Logic.num(se[n]) || 0) + 1) % 4;
+      if (lv) { se[n] = lv; delete d.sideEffectsNone; } else { delete se[n]; if (n === 'Other') delete d.sideEffectOther; }
+      if (Object.keys(se).length) d.sideEffects = se; else delete d.sideEffects;
+    });
+    render();
+  },
+  tag(el) {
+    const t = el.dataset.n;
+    updateDay(S.view.date, d => {
+      const tags = Array.isArray(d.tags) ? d.tags.slice() : [];
+      const i = tags.indexOf(t); if (i >= 0) tags.splice(i, 1); else tags.push(t);
+      if (tags.length) d.tags = tags; else delete d.tags;
+    });
+    render();
+  },
+  ciNext() { const n = stepCount(); if (S.view.step >= n) finishCheckin(); else setStep(S.view.step + 1, 'fwd'); },
+  ciBack() { if (S.view.step > 1) setStep(S.view.step - 1, 'back'); },
+  ciClose() { S.view = null; S.tab = 'today'; render(); window.scrollTo(0, 0); },
+  goToday() { S.view = null; S.tab = 'today'; render(); window.scrollTo(0, 0); },
+  saveFile() { saveToFile(false).then(() => render()); },
+  refl(el) {
+    const k = el.dataset.k, v = Number(el.dataset.v), w = S.view.week;
+    updateWeek(w, r => { if (r[k] === v) delete r[k]; else r[k] = v; });
+    render();
+  },
+  reflDone() {
+    const w = S.view.week;
+    updateWeek(w, r => { r.completed = true; });
+    backTo(S.view.back); render(); window.scrollTo(0, 0);
+    toast('Week ' + w + ' reflection saved.');
+    afterCompletionSave();
+  },
+  reflClose() { backTo(S.view.back); render(); window.scrollTo(0, 0); },
+  trendRange(el) { S.trends.range = el.dataset.v; render(); },
+  trendSel(el) {
+    const g = el.dataset.g, v = el.dataset.v; const arr = S.trends[g];
+    const i = arr.indexOf(v);
+    if (i >= 0) { if (arr.length > 1) arr.splice(i, 1); else toast('At least one line stays visible.'); } else arr.push(v);
+    render();
+  },
+  repPreset(el) { const cw = currentWeek(), v = el.dataset.v; S.report.to = cw; S.report.from = v === 'all' ? 1 : Math.max(1, cw - Number(v) + 1); render(); },
+  repToggle(el) { const k = el.dataset.v; S.report[k] = !S.report[k]; render(); },
+  print() { window.print(); },
+  setUnit(el) { const s = settings(); s.weightUnit = el.dataset.v === 'lb' ? 'lb' : 'kg'; s.updatedAt = nowISO(); persist(); render(); },
+  toggleIntimacy() { const s = settings(); s.includeIntimacy = !intimacyOn(); s.updatedAt = nowISO(); persist(); render(); },
+  medAdd() { openOverlay({ type: 'medEdit', id: null }); },
+  medEdit(el) { openOverlay({ type: 'medEdit', id: el.dataset.v }); },
+  medSave() {
+    const date = $('#me-date').value, name = $('#me-name').value.trim(), dose = $('#me-dose').value.trim(), type = $('#me-type').value, note = $('#me-note').value.trim();
+    const hint = $('#me-hint');
+    if (!Logic.isYMD(date)) { hint.textContent = 'Please choose a date.'; return; }
+    if (!name) { hint.textContent = 'Please enter the medication name.'; return; }
+    const id = S.overlay.id || newId();
+    S.data.medEvents[id] = { id: id, date: date, name: name.slice(0, 60), dose: dose.slice(0, 30), type: ['start', 'change', 'stop'].indexOf(type) >= 0 ? type : 'change', note: note.slice(0, 120), updatedAt: nowISO() };
+    persist(); closeOverlay(); render(); toast('Medication saved.');
+  },
+  medDelete() {
+    const id = S.overlay.id;
+    S.data.medEvents[id] = { id: id, deleted: true, updatedAt: nowISO() };
+    persist(); closeOverlay(); render(); toast('Medication entry deleted.');
+  },
+  connectFile() { saveToFile(false).then(() => render()); },
+  disconnectFile() { S.handle = null; S.handlePerm = 'none'; IDB.del('file').catch(() => {}); render(); toast('File disconnected. Save to file will ask again next time.'); },
+  mergePick() { const i = $('#merge-file'); if (i) i.click(); },
+  exportJson() {
+    if (S.demo) { toast('Demo mode — nothing is saved.'); return; }
+    downloadText('wellbeing-backup-' + today() + '.json', JSON.stringify(S.data, null, 2), 'application/json');
+    toast('Backup downloaded.');
+  },
+  eraseOpen() { openOverlay({ type: 'erase' }); },
+  eraseGo() {
+    const v = ($('#erase-in') || {}).value || '';
+    if (v.trim() !== 'ERASE') { $('#erase-hint').textContent = 'Type ERASE in capital letters to confirm.'; return; }
+    S.data = Logic.tombstoneAll(S.data, nowISO());
+    persist(); S.view = null; S.tab = 'today'; S.welcomeMeds = null;
+    closeOverlay(); render(); toast('All data erased from this browser. Use Save to file to erase it from the file too.');
+  },
+  closeOv() { closeOverlay(); },
+  confirmYes() { const f = S.overlay && S.overlay.onYes; closeOverlay(); if (f) f(); },
+  scrim(el, e) { if (e.target === el) closeOverlay(); }
+};
+
+/* ======================= EVENTS ======================= */
+function onClick(e) {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act];
+  if (fn) fn(el, e);
+}
+function vitalInput(el, showHint) {
+  const f = el.dataset.f; const lim = Logic.LIMITS[f]; const raw = el.value.trim();
+  const v = raw === '' ? null : Number(raw);
+  const ok = v === null || (isFinite(v) && v >= lim[0] && v <= lim[1]);
+  const d = getDay(S.view.date);
+  const cur = d ? d[f] : undefined;
+  const next = ok && v !== null ? Math.round(v) : null;
+  if ((next === null && cur !== undefined) || (next !== null && cur !== next)) setDayField(S.view.date, f, next);
+  const hint = document.getElementById('hint-' + f);
+  if (hint) { if (ok) hint.textContent = ''; else if (showHint) hint.textContent = 'Expected ' + lim[0] + '–' + lim[1] + ' — not saved.'; }
+}
+function onInput(e) {
+  const el = e.target; const k = el.dataset && el.dataset.in; if (!k) return;
+  if (k === 'dayText') { setDayField(S.view.date, el.dataset.f, el.value.trim() ? el.value.slice(0, el.dataset.f === 'note' ? 500 : 80) : null); }
+  else if (k === 'vital') vitalInput(el, false);
+  else if (k === 'medTime') {
+    const key = el.dataset.k;
+    updateDay(S.view.date, d => { d.medTimes = Object.assign({}, d.medTimes); if (el.value) d.medTimes[key] = el.value; else delete d.medTimes[key]; if (!Object.keys(d.medTimes).length) delete d.medTimes; });
+  }
+  else if (k === 'wkText') { const f = el.dataset.f; updateWeek(S.view.week, r => { if (el.value.trim()) r[f] = el.value.slice(0, 200); else delete r[f]; }); }
+  else if (k === 'wkNum') {
+    const v = parseFloat(el.value);
+    updateWeek(S.view.week, r => { if (isFinite(v) && v >= 20 && v <= 400) r.weight = Math.round(v * 10) / 10; else delete r.weight; });
+  }
+  else if (k === 'setName') { const s = settings(); s.name = el.value.slice(0, 60); s.updatedAt = nowISO(); persist(); }
+}
+function onChange(e) {
+  const el = e.target; const k = el.dataset && el.dataset.in; if (!k) return;
+  if (k === 'vital') vitalInput(el, true);
+  else if (k === 'setStart') {
+    const v = el.value;
+    if (Logic.isYMD(v) && v <= today()) { setStartDate(v); persist(); S.report.from = null; S.report.to = null; render(); toast('Start date updated — week numbers recalculated.'); }
+    else { toast('Please choose a start date that is today or earlier.'); render(); }
+  }
+  else if (k === 'repFrom') { S.report.from = Number(el.value); if (S.report.from > S.report.to) S.report.to = S.report.from; render(); }
+  else if (k === 'repTo') { S.report.to = Number(el.value); if (S.report.to < S.report.from) S.report.from = S.report.to; render(); }
+  else if (k === 'mergeFile') {
+    const file = el.files && el.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      el.value = '';
+      try {
+        const incoming = Logic.parseImport(String(reader.result));
+        const before = Logic.stableStringify(S.data);
+        S.data = Logic.mergeData(S.data, incoming);
+        if (Logic.stableStringify(S.data) !== before) persist();
+        const n = Object.values(S.data.days).filter(d => !d.deleted && Logic.hasAnswers(d)).length;
+        render();
+        openOverlay({ type: 'message', title: 'Copies merged', body: 'Data from “' + file.name + '” was merged (newest version of each day wins). You now have ' + n + ' day(s) recorded. Use Save to file to keep the combined data in the file.' });
+      } catch (err) {
+        openOverlay({ type: 'message', title: 'Couldn’t merge that file', body: (err && err.message) || 'The file could not be read.' });
+      }
+    };
+    reader.onerror = () => { el.value = ''; openOverlay({ type: 'message', title: 'Couldn’t read that file', body: 'Please try again.' }); };
+    reader.readAsText(file);
+  }
+}
+function onKey(e) {
+  if (S.overlay) {
+    if (e.key === 'Escape') { e.preventDefault(); closeOverlay(); }
+    else if (e.key === 'Tab') trapFocus(e);
+    return;
+  }
+  if (!S.view) return;
+  const t = e.target; const tag = t && t.tagName;
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (S.view.type === 'checkin') {
+    if (e.key === 'Escape') { e.preventDefault(); ACT.ciClose(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (typing) { if (e.key === 'Enter' && tag === 'INPUT') { e.preventDefault(); ACT.ciNext(); } return; }
+    if (/^[1-5]$/.test(e.key)) {
+      let grp = t && t.closest ? t.closest('[data-group]') : null;
+      if (!grp) grp = Array.from(document.querySelectorAll('#main [data-group]')).find(g => g.getAttribute('data-answered') !== '1');
+      if (grp) {
+        e.preventDefault();
+        const f = grp.getAttribute('data-group');
+        setRating(f, Number(e.key), false);
+        /* move on: focus the next unanswered item (or Next) so the following key answers it */
+        const groups = Array.from(document.querySelectorAll('#main [data-group]'));
+        const idx = groups.findIndex(g => g.getAttribute('data-group') === f);
+        const nxt = groups.slice(idx + 1).concat(groups.slice(0, idx)).find(g => g.getAttribute('data-answered') !== '1');
+        const target = nxt ? nxt.querySelector('.rbtn') : document.querySelector('[data-fid="ciNext"]');
+        if (target) target.focus();
+      }
+      return;
+    }
+    if (e.key === 'Enter') {
+      if (tag === 'BUTTON' && !t.classList.contains('ans')) return;
+      e.preventDefault(); ACT.ciNext();
+    }
+  } else if (S.view.type === 'reflect' || S.view.type === 'done' || S.view.type === 'week') {
+    if (e.key === 'Escape' && !typing) {
+      e.preventDefault();
+      if (S.view.type === 'reflect') ACT.reflClose(); else if (S.view.type === 'done') ACT.goToday(); else ACT.backWeeks();
+    }
+  }
+}
+
+/* ======================= INIT ======================= */
+async function init() {
+  const root = $('#overlay-root');
+  root.innerHTML = '<div class="sheet-host"></div><div class="toast-host" role="status" aria-live="polite"></div>';
+  const app = $('#app');
+  [app, root].forEach(n => { n.addEventListener('click', onClick); n.addEventListener('input', onInput); n.addEventListener('change', onChange); });
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('hashchange', () => { if (isDemoUrl() !== S.demo) location.reload(); });
+  /* Printing from any screen (e.g. Ctrl+P) shows the report rather than a blank page */
+  window.addEventListener('beforeprint', () => { if (S.data && settings().startDate && (S.tab !== 'report' || S.view)) { S.view = null; S.tab = 'report'; render(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !S.overlay && !inFlow()) render(); });
+  let lastW = appChartWidth(), rz = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(rz);
+    rz = setTimeout(() => {
+      const w = appChartWidth();
+      if (Math.abs(w - lastW) > 40 && S.tab === 'trends' && !inFlow() && !S.overlay && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) { lastW = w; render(); }
+    }, 250);
+  });
+  S.demo = isDemoUrl();
+  if (S.demo) {
+    S.data = Logic.generateDemo(today());
+    render();
+    return;
+  }
+  let embedded;
+  try {
+    const txt = ($('#tracker-data') || {}).textContent || '';
+    embedded = Logic.normalizeData(JSON.parse(txt));
+  } catch (err) { embedded = Logic.emptyData(); S.embeddedWarning = true; }
+  S.storageOK = Store.test();
+  let local = null;
+  const raw = S.storageOK ? Store.get(LS_DATA) : null;
+  if (raw) { try { local = JSON.parse(raw); } catch (err) { local = null; } }
+  const rawMeta = S.storageOK ? Store.get(LS_META) : null;
+  if (rawMeta) { try { const m = JSON.parse(rawMeta); S.meta.lastFileSaveAt = m.lastFileSaveAt || null; S.meta.lastChangeAt = m.lastChangeAt || null; S.meta.lastBackupAt = m.lastBackupAt || null; } catch (err) { /* ignore */ } }
+  S.data = local ? Logic.mergeData(embedded, local) : embedded;
+  const same = Logic.stableStringify(S.data) === Logic.stableStringify(embedded);
+  if (same) { const t = nowISO(); S.meta.lastChangeAt = t; S.meta.lastFileSaveAt = t; }
+  else if (isFileSaved() || !S.meta.lastChangeAt) S.meta.lastChangeAt = nowISO();
+  saveLocal();
+  render();
+  /* ask the browser not to evict this site's storage (matters on phones) */
+  if (WEB && navigator.storage && navigator.storage.persist) { try { navigator.storage.persist().catch(() => {}); } catch (e) { /* ignore */ } }
+  if (WEB) return;
+  if (FileSave.supported) {
+    try {
+      const h = await IDB.get('file');
+      if (h && typeof h.queryPermission === 'function') {
+        S.handle = h;
+        S.handlePerm = await h.queryPermission({ mode: 'readwrite' });
+        if (!inFlow()) render(); else updatePill();
+      }
+    } catch (err) { /* no stored handle */ }
+  }
+}
+init();
+</script>
+</body>
+</html>
