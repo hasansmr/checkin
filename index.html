@@ -2031,8 +2031,11 @@ function reflectLabel(key, v) {
 function visibleCards() { return CARDS.filter(c => c.id !== 'intimacy' || intimacyOn()); }
 
 /* ======================= RENDER: SHELL ======================= */
+function isEmptyTracker() { return !S.data || (!S.data.settings.startDate && !['days', 'weeks', 'medEvents', 'assessments'].some(k => Object.keys(S.data[k] || {}).length)); }
 function pillHTML() {
   if (S.demo) return '<button type="button" class="pill demo" data-act="pill" data-fid="pill"><span class="dotc"></span>Demo · nothing saved</button>';
+  /* a fresh, empty tracker has nothing to save or back up yet */
+  if (isEmptyTracker()) return '<button type="button" class="pill" data-act="pill" data-fid="pill" title="No entries yet"><span class="dotc"></span>Nothing to save yet</button>';
   if (WEB) return isFileSaved()
     ? '<button type="button" class="pill ok" data-act="pill" data-fid="pill" title="Your entries are on this device and in your last backup"><span class="dotc"></span>Backed up ✓</button>'
     : '<button type="button" class="pill pending" data-act="pill" data-fid="pill" title="Tap to back up"><span class="dotc"></span>On this device · back up</button>';
@@ -3656,7 +3659,7 @@ function cycleLevel(d, mapKey, name, noneKey) {
 }
 const ACT = {
   tab(el) { S.tab = el.dataset.v; S.view = null; render(); window.scrollTo(0, 0); },
-  pill() { if (S.demo) toast('Demo mode — nothing is saved.'); else if (WEB) backupShare().then(() => render()); else saveToFile(false).then(() => render()); },
+  pill() { if (S.demo) toast('Demo mode — nothing is saved.'); else if (isEmptyTracker()) toast('Nothing to save yet — finish the setup first.'); else if (WEB) backupShare().then(() => render()); else saveToFile(false).then(() => render()); },
   backup() { if (demoBlocked('Backing up')) return; backupShare().then(() => { if (!inFlow()) render(); }); },
   help() { openOverlay({ type: 'help' }); },
   safety() { openSafety(); },
